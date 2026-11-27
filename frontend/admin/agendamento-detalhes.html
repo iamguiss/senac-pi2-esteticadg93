@@ -1,139 +1,257 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Gerenciar agendamento — Administração | DG93</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/variables.css">
-    <link rel="stylesheet" href="../assets/css/base.css">
-    <link rel="stylesheet" href="../assets/css/components.css">
-</head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/variables.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+  </head>
 
-<body>
-
+  <body>
     <div class="app-shell">
-        <aside id="dg93-sidebar" class="app-sidebar"></aside>
+      <aside id="dg93-sidebar" class="app-sidebar"></aside>
 
-        <div class="app-main">
-            <header id="dg93-topbar" class="app-topbar"></header>
+      <div class="app-main">
+        <header id="dg93-topbar" class="app-topbar"></header>
 
-            <main class="app-content" style="max-width: 680px;">
-                <a href="agendamentos.html"
-                    style="font-size: var(--fs-caption); font-weight:600; color:var(--text-secondary);">‹ Voltar para
-                    agendamentos</a>
+        <main class="app-content" style="max-width: 680px">
+          <a
+            href="agendamentos.html"
+            style="
+              font-size: var(--fs-caption);
+              font-weight: 600;
+              color: var(--text-secondary);
+            "
+            >‹ Voltar para agendamentos</a
+          >
 
-                <div id="conteudo" style="margin-top: var(--space-4);"></div>
-                <div class="empty-state" id="nao-encontrado" hidden>
-                    <h3>Agendamento não encontrado</h3>
-                    <p>Ele pode ter sido removido dos dados de demonstração.</p>
-                </div>
-            </main>
-        </div>
+          <div id="conteudo" style="margin-top: var(--space-4)"></div>
+          <div class="empty-state" id="nao-encontrado" hidden>
+            <h3>Agendamento não encontrado</h3>
+            <p>Ele pode ter sido removido dos dados de demonstração.</p>
+          </div>
+        </main>
+      </div>
     </div>
 
     <!-- Modal: negar agendamento -->
     <div class="modal-overlay" id="modal-negar">
-        <div class="modal">
-            <div class="modal__head">
-                <h3>Negar agendamento</h3>
-                <button class="modal__close" data-modal-close aria-label="Fechar">×</button>
-            </div>
-            <p>Tem certeza que deseja negar este agendamento? O cliente será notificado.</p>
-            <div class="modal__actions">
-                <button class="btn btn-ghost" data-modal-close>Voltar</button>
-                <button class="btn btn-danger" id="confirmar-negacao">Sim, negar</button>
-            </div>
+      <div class="modal">
+        <div class="modal__head">
+          <h3>Negar agendamento</h3>
+          <button class="modal__close" data-modal-close aria-label="Fechar">
+            ×
+          </button>
         </div>
+        <p>
+          Tem certeza que deseja negar este agendamento? O cliente será
+          notificado.
+        </p>
+        <div class="modal__actions">
+          <button class="btn btn-ghost" data-modal-close>Voltar</button>
+          <button class="btn btn-danger" id="confirmar-negacao">
+            Sim, negar
+          </button>
+        </div>
+      </div>
     </div>
-    <script src="../assets/js/data/mock-data.js"></script>
-    <script src="../assets/js/data/store.js"></script>
     <script src="../assets/js/utils.js"></script>
     <script src="../assets/js/auth.js"></script>
     <script src="../assets/js/components/toast.js"></script>
     <script src="../assets/js/components/modal.js"></script>
     <script src="../assets/js/components/sidebar.js"></script>
     <script>
-        const usuario = DG93Sidebar.render({ perfil: 'admin', active: 'agendamentos' });
+      async function carregarDetalhes() {
+        try {
+          const usuario = await DG93Auth.getUsuarioLogado();
 
-        if (usuario) {
-            const id = DG93Utils.qs('id');
-            const agendamento = id ? DG93Store.getAgendamento(id) : null;
+          if (!usuario || !usuario.sucesso || usuario.perfil !== "admin") {
+            window.location.href = "../login.html";
+            return;
+          }
 
-            const PROXIMO_STATUS = {
-                APROVADO: ['EM_ANDAMENTO', 'CANCELADO'],
-                EM_ANDAMENTO: ['CONCLUIDO', 'CANCELADO']
-            };
+          await DG93Sidebar.render({
+            perfil: "admin",
+            active: "agendamentos",
+          });
 
-            if (!agendamento) {
-                document.getElementById('nao-encontrado').hidden = false;
-            } else {
-                renderConteudo(agendamento);
-            }
+          const id = DG93Utils.qs("id");
 
-            function renderConteudo(a) {
-                const cliente = DG93Store.getUsuario(a.id_user);
-                const servico = DG93Store.getServico(a.id_service);
-                const opcoesStatus = PROXIMO_STATUS[a.status] || [];
+          if (!id) {
+            document.getElementById("nao-encontrado").hidden = false;
+            return;
+          }
 
-                document.getElementById('conteudo').innerHTML = `
+          const resposta = await fetch(`${API_BASE}/listarAgendamentos.php`, {
+            credentials: "include",
+          });
+
+          const resultado = await resposta.json();
+
+          if (!resposta.ok || !resultado.sucesso) {
+            throw new Error(
+              resultado.mensagem || "Erro ao buscar agendamentos.",
+            );
+          }
+
+          const agendamento = resultado.agendamentos.find(
+            (item) => String(item.id_agendamento) === String(id),
+          );
+
+          if (!agendamento) {
+            document.getElementById("nao-encontrado").hidden = false;
+            return;
+          }
+
+          renderConteudo(agendamento);
+        } catch (erro) {
+          console.error("Erro ao carregar detalhes:", erro);
+          DG93Toast.show(
+            erro.message || "Erro ao carregar agendamento.",
+            "error",
+          );
+        }
+      }
+
+      function renderConteudo(a) {
+        const opcoesStatus = {
+          APROVADO: ["EM_ANDAMENTO", "CANCELADO"],
+          EM_ANDAMENTO: ["CONCLUIDO", "CANCELADO"],
+        };
+
+        const conteudo = document.getElementById("conteudo");
+
+        conteudo.innerHTML = `
         <div class="row-between" style="margin: var(--space-4) 0;">
-          <h2>${servico.nome_servico}</h2>
-          ${DG93Utils.statusBadgeHtml(a.status)}
+            <h2>${DG93Utils.escapeHtml(a.nome_servico)}</h2>
+            ${DG93Utils.statusBadgeHtml(a.status)}
         </div>
 
         <div class="card stack">
-          <div class="row-between"><span class="text-muted">Cliente</span><strong>${cliente.nome}</strong></div>
-          <div class="row-between"><span class="text-muted">E-mail</span><strong>${cliente.email}</strong></div>
-          <div class="row-between"><span class="text-muted">Valor</span><strong>${DG93Utils.formatCurrency(servico.preco)}</strong></div>
-          <div class="row-between"><span class="text-muted">Data</span><strong>${DG93Utils.formatDateLong(a.data)}</strong></div>
-          <div class="row-between"><span class="text-muted">Horário</span><strong>${a.hora}</strong></div>
-          <div class="row-between"><span class="text-muted">Local</span><strong>${DG93Utils.escapeHtml(a.local)}</strong></div>
+            <div class="row-between">
+                <span class="text-muted">Cliente</span>
+                <strong>${DG93Utils.escapeHtml(a.nome)}</strong>
+            </div>
+            <div class="row-between">
+                <span class="text-muted">Valor</span>
+                <strong>${DG93Utils.formatCurrency(a.preco)}</strong>
+            </div>
+            <div class="row-between">
+                <span class="text-muted">Data</span>
+                <strong>${DG93Utils.formatDateLong(a.data)}</strong>
+            </div>
+            <div class="row-between">
+                <span class="text-muted">Horário</span>
+                <strong>${DG93Utils.escapeHtml(a.hora)}</strong>
+            </div>
+            <div class="row-between">
+                <span class="text-muted">Local</span>
+                <strong>${DG93Utils.escapeHtml(a.local)}</strong>
+            </div>
         </div>
-
-        ${a.reagendamento_solicitado ? `
-          <div class="alert alert--info" style="margin-top: var(--space-4);">
-            Cliente solicitou reagendamento para <strong>${DG93Utils.formatDate(a.reagendamento_solicitado.data)} às ${a.reagendamento_solicitado.hora}</strong>
-            ${a.reagendamento_solicitado.motivo ? ` — Motivo: "${DG93Utils.escapeHtml(a.reagendamento_solicitado.motivo)}"` : ''}
-          </div>` : ''}
 
         <div class="row-between" style="margin-top: var(--space-6); flex-wrap:wrap; gap: var(--space-3);">
-          <div style="display:flex; gap: var(--space-3); flex-wrap:wrap;">
-            ${a.status === 'AGUARDANDO_CONFIRMACAO' ? `
-              <button class="btn btn-primary" id="btn-aprovar">Aprovar agendamento</button>
-              <button class="btn btn-danger" id="btn-negar">Negar agendamento</button>
-            ` : ''}
-            ${opcoesStatus.map(s => `<button class="btn btn-outline" data-status="${s}">Marcar como ${DG93Utils.statusLabel(s).toLowerCase()}</button>`).join('')}
-          </div>
+            <div style="display:flex; gap: var(--space-3); flex-wrap:wrap;">
+                ${
+                  a.status === "AGUARDANDO_CONFIRMACAO"
+                    ? `
+                    <button class="btn btn-primary" id="btn-aprovar">Aprovar agendamento</button>
+                    <button class="btn btn-danger" id="btn-negar">Negar agendamento</button>
+                `
+                    : ""
+                }
+
+                ${(opcoesStatus[a.status] || [])
+                  .map(
+                    (status) => `
+                    <button class="btn btn-outline" data-status="${status}">
+                        Marcar como ${DG93Utils.statusLabel(status).toLowerCase()}
+                    </button>
+                `,
+                  )
+                  .join("")}
+            </div>
         </div>
-        ${['CONCLUIDO', 'CANCELADO', 'NEGADO'].includes(a.status) ? `<p class="text-muted" style="margin-top: var(--space-4); font-size: var(--fs-caption);">Este agendamento está em um status final e não possui mais ações disponíveis.</p>` : ''}
-      `;
 
-                const btnAprovar = document.getElementById('btn-aprovar');
-                if (btnAprovar) btnAprovar.addEventListener('click', () => atualizarStatus('APROVADO'));
-
-                const btnNegar = document.getElementById('btn-negar');
-                if (btnNegar) btnNegar.addEventListener('click', () => DG93Modal.open('modal-negar'));
-
-                document.querySelectorAll('[data-status]').forEach(b => {
-                    b.addEventListener('click', () => atualizarStatus(b.dataset.status));
-                });
-            }
-
-            function atualizarStatus(status) {
-                DG93Store.atualizarStatusAgendamento(agendamento.id_agendamento, status);
-                DG93Toast.show(`Agendamento marcado como "${DG93Utils.statusLabel(status)}".`, 'success');
-                setTimeout(() => location.reload(), 500);
-            }
-
-            document.getElementById('confirmar-negacao').addEventListener('click', () => {
-                DG93Modal.close('modal-negar');
-                atualizarStatus('NEGADO');
-            });
+        ${
+          ["CONCLUIDO", "CANCELADO", "NEGADO"].includes(a.status)
+            ? `
+            <p class="text-muted" style="margin-top: var(--space-4); font-size: var(--fs-caption);">
+                Este agendamento está em um status final e não possui mais ações disponíveis.
+            </p>
+        `
+            : ""
         }
-    </script>
-</body>
+    `;
 
+        const btnAprovar = document.getElementById("btn-aprovar");
+
+        if (btnAprovar) {
+          btnAprovar.addEventListener("click", () =>
+            atualizarStatus(a, "APROVADO"),
+          );
+        }
+
+        const btnNegar = document.getElementById("btn-negar");
+
+        if (btnNegar) {
+          btnNegar.addEventListener("click", () =>
+            DG93Modal.open("modal-negar"),
+          );
+        }
+
+        document.querySelectorAll("[data-status]").forEach((botao) => {
+          botao.addEventListener("click", () => {
+            atualizarStatus(a, botao.dataset.status);
+          });
+        });
+
+        document.getElementById("confirmar-negacao").onclick = async () => {
+          await atualizarStatus(a, "NEGADO");
+        };
+      }
+
+      async function atualizarStatus(agendamento, status) {
+        try {
+          const resposta = await fetch(`${API_BASE}/alterarStatus.php`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              id_agendamento: agendamento.id_agendamento,
+              status: status,
+            }),
+          });
+
+          const resultado = await resposta.json();
+
+          if (!resposta.ok || !resultado.sucesso) {
+            throw new Error(
+              resultado.mensagem || "Não foi possível alterar o status.",
+            );
+          }
+
+          DG93Modal.close("modal-negar");
+
+          DG93Toast.show(resultado.mensagem, "success");
+
+          setTimeout(() => location.reload(), 500);
+        } catch (erro) {
+          console.error("Erro ao alterar status:", erro);
+          DG93Toast.show(erro.message || "Erro ao alterar status.", "error");
+        }
+      }
+
+      carregarDetalhes();
+    </script>
+  </body>
 </html>

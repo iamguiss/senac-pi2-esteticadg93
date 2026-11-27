@@ -1,4 +1,3 @@
-
 <?php
 
 class Usuario
@@ -71,6 +70,24 @@ class Usuario
                 WHERE id_user = :id_user
                 AND perfil = 'cliente'
                 LIMIT 1";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(":id_user", $id_user, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function buscarPorId($id_user)
+    {
+        $sql = "SELECT
+                id_user,
+                nome,
+                email,
+                perfil
+            FROM usuarios
+            WHERE id_user = :id_user
+            LIMIT 1";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindValue(":id_user", $id_user, PDO::PARAM_INT);

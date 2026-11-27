@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="pt-BR">
   <head>
@@ -104,17 +103,13 @@
           // Verifica a sessão do administrador
           const usuario = await DG93Auth.getUsuarioLogado();
 
-          if (
-            !usuario ||
-            !usuario.sucesso ||
-            usuario.perfil !== "admin"
-          ) {
+          if (!usuario || !usuario.sucesso || usuario.perfil !== "admin") {
             window.location.href = "../login.html";
             return;
           }
 
           // Renderiza a barra lateral
-          DG93Sidebar.render({
+          await DG93Sidebar.render({
             perfil: "admin",
             active: "dashboard",
           });
@@ -128,7 +123,7 @@
 
           if (!resposta.ok || !resultado.sucesso) {
             throw new Error(
-              resultado.mensagem || "Erro ao carregar dashboard."
+              resultado.mensagem || "Erro ao carregar dashboard.",
             );
           }
 
@@ -146,22 +141,63 @@
           document.getElementById("stat-clientes").textContent =
             dados.total_clientes ?? 0;
 
-          // A tabela será conectada ao backend na próxima etapa.
-          const pendentes =
-            dados.total_aguardando_confirmacao ?? 0;
+          // Busca os agendamentos pendentes no backend
+          const respostaPendentes = await fetch(
+            `${API_BASE}/listarAgendamentosPendentes.php`,
+            {
+              credentials: "include",
+            },
+          );
 
-          document.getElementById("vazio-pendentes").hidden =
-            pendentes > 0;
+          const resultadoPendentes = await respostaPendentes.json();
 
-          document.querySelector(".table-wrap").hidden =
-            pendentes === 0;
+          if (!respostaPendentes.ok || !resultadoPendentes.sucesso) {
+            throw new Error(
+              resultadoPendentes.mensagem ||
+                "Erro ao buscar agendamentos pendentes.",
+            );
+          }
 
+          const pendentes = resultadoPendentes.dados;
+
+          const tabela = document.getElementById("tabela-pendentes");
+          const vazio = document.getElementById("vazio-pendentes");
+          const tabelaWrap = document.querySelector(".table-wrap");
+
+          // Limpa a tabela antes de preencher
+          tabela.innerHTML = "";
+
+          // Controla a exibição da tabela e da mensagem vazia
+          vazio.hidden = pendentes.length > 0;
+          tabelaWrap.hidden = pendentes.length === 0;
+
+          // Preenche a tabela
+          pendentes.forEach((agendamento) => {
+            const linha = document.createElement("tr");
+
+            const dataFormatada = new Date(
+              `${agendamento.data}T00:00:00`,
+            ).toLocaleDateString("pt-BR");
+
+            linha.innerHTML = `
+    <td>${agendamento.nome}</td>
+    <td>${agendamento.nome_servico}</td>
+    <td>${dataFormatada}</td>
+    <td>${agendamento.local}</td>
+    <td>${agendamento.status}</td>
+    <td>
+      <a href="agendamentos.html">Ver detalhes</a>
+    </td>
+  `;
+
+            tabela.appendChild(linha);
+          });
         } catch (erro) {
           console.error("Erro no dashboard:", erro);
 
           DG93Toast.show(
             erro.message || "Erro ao carregar o dashboard.",
-            "error"
+            "error",
           );
         }
       }

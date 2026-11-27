@@ -44,8 +44,9 @@ const DG93Sidebar = (() => {
     ],
   };
 
-  function render({ perfil, active }) {
-    const usuario = DG93Auth.protegerPagina(perfil, "../");
+  async function render({ perfil, active }) {
+    const usuario = await DG93Auth.protegerPagina(perfil, "../");
+
     if (!usuario) return null;
 
     const sidebarMount = document.getElementById("dg93-sidebar");

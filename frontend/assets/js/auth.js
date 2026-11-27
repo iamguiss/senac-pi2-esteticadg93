@@ -1,51 +1,71 @@
-const API_BASE = '/senac-pi2-esteticadg93/backend/controllers';
+const API_BASE = "/senac-pi2-esteticadg93/backend/controllers";
 
 const DG93Auth = (() => {
+  async function login(email, senha) {
+    const resposta = await fetch(`${API_BASE}/login.php`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ email, senha }),
+    });
 
-    async function login(email, senha) {
-        const resposta = await fetch(`${API_BASE}/login.php`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            credentials: 'include',
-            body: JSON.stringify({ email, senha })
-        });
+    const dados = await resposta.json();
 
-        const dados = await resposta.json();
-
-        if (!resposta.ok) {
-            throw new Error(dados.mensagem || 'Erro ao entrar.');
-        }
-
-        return dados;
+    if (!resposta.ok) {
+      throw new Error(dados.mensagem || "Erro ao entrar.");
     }
 
-    async function logout() {
-        const resposta = await fetch(`${API_BASE}/logout.php`, {
-            method: 'POST',
-            credentials: 'include'
-        });
+    return dados;
+  }
 
-        const dados = await resposta.json();
+  async function logout() {
+    const resposta = await fetch(`${API_BASE}/logout.php`, {
+      method: "POST",
+      credentials: "include",
+    });
 
-        if (!resposta.ok) {
-            throw new Error(dados.mensagem || 'Erro ao sair.');
-        }
+    const dados = await resposta.json();
 
-        return dados;
+    if (!resposta.ok) {
+      throw new Error(dados.mensagem || "Erro ao sair.");
     }
 
-    async function getUsuarioLogado() {
-        const resposta = await fetch(`${API_BASE}/verificar-sessao.php`, {
-            credentials: 'include'
-        });
+    return dados;
+  }
 
-        if (!resposta.ok) return null;
+  async function getUsuarioLogado() {
+    const resposta = await fetch(`${API_BASE}/verificar-sessao.php`, {
+      credentials: "include",
+    });
 
-        return await resposta.json();
+    if (!resposta.ok) return null;
+
+    return await resposta.json();
+  }
+
+  async function protegerPagina(perfilEsperado, caminhoLogin = "../") {
+    const usuario = await getUsuarioLogado();
+
+    // Verifica se existe uma sessão ativa
+    if (!usuario || !usuario.sucesso) {
+      window.location.href = `${caminhoLogin}login.html`;
+      return null;
     }
 
-    return { login, logout, getUsuarioLogado };
+    // Verifica se o perfil tem autorização
+    if (usuario.perfil !== perfilEsperado) {
+      window.location.href =
+        usuario.perfil === "admin"
+          ? `${caminhoLogin}admin/dashboard.html`
+          : `${caminhoLogin}cliente/dashboard.html`;
 
+      return null;
+    }
+
+    return usuario;
+  }
+
+  return { login, logout, getUsuarioLogado, protegerPagina };
 })();
