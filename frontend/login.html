@@ -1,103 +1,146 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Entrar — Estética DG93</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="assets/css/variables.css">
-    <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/components.css">
-</head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
-<body>
+    <link rel="stylesheet" href="assets/css/variables.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+  </head>
 
-    <!-- Header -->
+  <body>
     <header id="dg93-navbar" class="navbar"></header>
 
-    <main class="container" style="max-width: 420px; padding: var(--space-8) var(--space-5) var(--space-9);">
-        <h1 style="font-size: var(--fs-h2);">Entrar na sua conta</h1>
-        <p style="margin-top: var(--space-2);">Acesse para acompanhar seus agendamentos.</p>
+    <main
+      class="container"
+      style="
+        max-width: 420px;
+        padding: var(--space-8) var(--space-5) var(--space-9);
+      "
+    >
+      <h1 style="font-size: var(--fs-h2)">Entrar na sua conta</h1>
 
-        <form id="form-login" class="stack" style="margin-top: var(--space-6);" novalidate>
-            <div class="field" id="campo-email">
-                <label for="email">E-mail</label>
-                <input type="email" id="email" class="input" placeholder="seuemail@exemplo.com" required>
-                <span class="field-error">Informe um e-mail válido.</span>
-            </div>
+      <p style="margin-top: var(--space-2)">
+        Acesse para acompanhar seus agendamentos.
+      </p>
 
-            <div class="field" id="campo-senha">
-                <label for="senha">Senha</label>
-                <input type="password" id="senha" class="input" placeholder="••••••••" required minlength="6">
-                <span class="field-error">A senha deve ter pelo menos 6 caracteres.</span>
-            </div>
+      <form
+        id="form-login"
+        class="stack"
+        style="margin-top: var(--space-6)"
+        novalidate
+      >
+        <div class="field" id="campo-email">
+          <label for="email">E-mail</label>
+          <input
+            type="email"
+            id="email"
+            class="input"
+            placeholder="seuemail@exemplo.com"
+            required
+          />
+          <span class="field-error">Informe um e-mail válido.</span>
+        </div>
 
-            <button type="submit" class="btn btn-primary btn-block" id="btn-login">
-                <span id="btn-login-label">Entrar</span>
-            </button>
+        <div class="field" id="campo-senha">
+          <label for="senha">Senha</label>
+          <input
+            type="password"
+            id="senha"
+            class="input"
+            placeholder="••••••••"
+            required
+            minlength="8"
+          />
+          <span class="field-error">
+            A senha deve ter pelo menos 8 caracteres.
+          </span>
+        </div>
 
-            <p class="text-center" style="font-size: var(--fs-caption);">
-                Não tem uma conta? <a href="cadastro.html"
-                    style="color: var(--dg-red); font-weight:600;">Cadastre-se</a>
-            </p>
-        </form>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-login">
+          <span id="btn-login-label">Entrar</span>
+        </button>
+
+        <p class="text-center" style="font-size: var(--fs-caption)">
+          Não tem uma conta?
+          <a href="cadastro.html" style="color: var(--dg-red); font-weight: 600">
+            Cadastre-se
+          </a>
+        </p>
+      </form>
     </main>
 
-    <!-- Footer -->
     <footer id="dg93-footer" class="site-footer"></footer>
 
-    <script src="assets/js/data/mock-data.js"></script>
-    <script src="assets/js/data/store.js"></script>
     <script src="assets/js/utils.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/components/toast.js"></script>
     <script src="assets/js/components/navbar.js"></script>
     <script src="assets/js/components/footer.js"></script>
+
     <script>
-        DG93Navbar.render('');
-        DG93Footer.render();
+      DG93Navbar.render("");
+      DG93Footer.render();
 
-        const form = document.getElementById('form-login');
-        const campoEmail = document.getElementById('campo-email');
-        const campoSenha = document.getElementById('campo-senha');
-        const btn = document.getElementById('btn-login');
-        const btnLabel = document.getElementById('btn-login-label');
+      const form = document.getElementById("form-login");
+      const campoEmail = document.getElementById("campo-email");
+      const campoSenha = document.getElementById("campo-senha");
+      const btn = document.getElementById("btn-login");
+      const btnLabel = document.getElementById("btn-login-label");
 
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = document.getElementById('email').value.trim();
-            const senha = document.getElementById('senha').value;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
 
-            const emailValido = /\S+@\S+\.\S+/.test(email);
-            campoEmail.classList.toggle('has-error', !emailValido);
+        const email = document.getElementById("email").value.trim();
+        const senha = document.getElementById("senha").value;
 
-            const senhaValida = senha.length >= 6;
-            campoSenha.classList.toggle('has-error', !senhaValida);
+        const emailValido = /\S+@\S+\.\S+/.test(email);
+        campoEmail.classList.toggle("has-error", !emailValido);
 
-            if (!emailValido || !senhaValida) return;
+        const senhaValida = senha.length >= 6;
+        campoSenha.classList.toggle("has-error", !senhaValida);
 
-            btn.disabled = true;
-            btnLabel.innerHTML = '<span class="spinner"></span> Entrando...';
+        if (!emailValido || !senhaValida) return;
 
-            setTimeout(() => {
-                const usuario = DG93Auth.login(email);
-                btn.disabled = false;
-                btnLabel.textContent = 'Entrar';
+        btn.disabled = true;
+        btnLabel.innerHTML = '<span class="spinner"></span> Entrando...';
 
-                if (!usuario) {
-                    DG93Toast.show('E-mail não encontrado na base de demonstração.', 'error');
-                    return;
-                }
-                DG93Toast.show(`Bem-vindo(a), ${usuario.nome.split(' ')[0]}!`, 'success');
-                setTimeout(() => {
-                    window.location.href = usuario.perfil === 'admin' ? 'admin/dashboard.html' : 'cliente/dashboard.html';
-                }, 500);
-            }, 600);
-        });
+        try {
+          await DG93Auth.login(email, senha);
+
+          const usuario = await DG93Auth.getUsuarioLogado();
+
+          if (!usuario || !usuario.sucesso) {
+            throw new Error("Não foi possível verificar sua sessão.");
+          }
+
+          DG93Toast.show("Login realizado com sucesso!", "success");
+
+          setTimeout(() => {
+            window.location.href =
+              usuario.perfil === "admin"
+                ? "admin/dashboard.html"
+                : "cliente/dashboard.html";
+          }, 500);
+        } catch (erro) {
+          DG93Toast.show(
+            erro.message || "Erro ao realizar login.",
+            "error"
+          );
+        } finally {
+          btn.disabled = false;
+          btnLabel.textContent = "Entrar";
+        }
+      });
     </script>
-</body>
-
+  </body>
 </html>

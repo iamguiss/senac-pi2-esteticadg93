@@ -1,110 +1,172 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dashboard — Administração | DG93</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/variables.css">
-    <link rel="stylesheet" href="../assets/css/base.css">
-    <link rel="stylesheet" href="../assets/css/components.css">
-</head>
 
-<body>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
+    <link rel="stylesheet" href="../assets/css/variables.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+  </head>
+
+  <body>
     <div class="app-shell">
-        <aside id="dg93-sidebar" class="app-sidebar"></aside>
+      <aside id="dg93-sidebar" class="app-sidebar"></aside>
 
-        <div class="app-main">
-            <header id="dg93-topbar" class="app-topbar"></header>
+      <div class="app-main">
+        <header id="dg93-topbar" class="app-topbar"></header>
 
-            <main class="app-content">
-                <h2 style="margin-bottom: var(--space-1);">Visão geral</h2>
-                <p style="margin-bottom: var(--space-6);">Panorama dos atendimentos da Estética DG93.</p>
+        <main class="app-content">
+          <h2 style="margin-bottom: var(--space-1)">Visão geral</h2>
 
-                <div class="grid-stats" style="margin-bottom: var(--space-7);">
-                    <div class="card stat-card">
-                        <span class="stat-card__label">Agendamentos no total</span>
-                        <span class="stat-card__value" id="stat-total">0</span>
-                    </div>
-                    <div class="card stat-card">
-                        <span class="stat-card__label">Pendentes de aprovação</span>
-                        <span class="stat-card__value" id="stat-pendentes">0</span>
-                    </div>
-                    <div class="card stat-card">
-                        <span class="stat-card__label">Em andamento</span>
-                        <span class="stat-card__value" id="stat-andamento">0</span>
-                    </div>
-                    <div class="card stat-card">
-                        <span class="stat-card__label">Clientes cadastrados</span>
-                        <span class="stat-card__value" id="stat-clientes">0</span>
-                    </div>
-                </div>
-                <div class="row-between" style="margin-bottom: var(--space-4);">
-                    <h3>Agendamentos aguardando aprovação</h3>
-                    <a href="agendamentos.html"
-                        style="font-size: var(--fs-caption); font-weight:600; color:var(--dg-red);">Ver todos</a>
-                </div>
-                <div class="table-wrap">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Cliente</th>
-                                <th>Serviço</th>
-                                <th>Data</th>
-                                <th>Local</th>
-                                <th>Status</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-pendentes"></tbody>
-                    </table>
-                </div>
-                <div class="empty-state" id="vazio-pendentes" hidden>
-                    <h3>Nenhum agendamento pendente</h3>
-                    <p>Todos os agendamentos foram analisados.</p>
-                </div>
-            </main>
-        </div>
+          <p style="margin-bottom: var(--space-6)">
+            Panorama dos atendimentos da Estética DG93.
+          </p>
+
+          <div class="grid-stats" style="margin-bottom: var(--space-7)">
+            <div class="card stat-card">
+              <span class="stat-card__label">Agendamentos no total</span>
+              <span class="stat-card__value" id="stat-total">0</span>
+            </div>
+
+            <div class="card stat-card">
+              <span class="stat-card__label">Pendentes de aprovação</span>
+              <span class="stat-card__value" id="stat-pendentes">0</span>
+            </div>
+
+            <div class="card stat-card">
+              <span class="stat-card__label">Em andamento</span>
+              <span class="stat-card__value" id="stat-andamento">0</span>
+            </div>
+
+            <div class="card stat-card">
+              <span class="stat-card__label">Clientes cadastrados</span>
+              <span class="stat-card__value" id="stat-clientes">0</span>
+            </div>
+          </div>
+
+          <div class="row-between" style="margin-bottom: var(--space-4)">
+            <h3>Agendamentos aguardando aprovação</h3>
+
+            <a
+              href="agendamentos.html"
+              style="
+                font-size: var(--fs-caption);
+                font-weight: 600;
+                color: var(--dg-red);
+              "
+            >
+              Ver todos
+            </a>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Serviço</th>
+                  <th>Data</th>
+                  <th>Local</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+
+              <tbody id="tabela-pendentes"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="vazio-pendentes" hidden>
+            <h3>Nenhum agendamento pendente</h3>
+            <p>Todos os agendamentos foram analisados.</p>
+          </div>
+        </main>
+      </div>
     </div>
-    <script src="../assets/js/data/mock-data.js"></script>
-    <script src="../assets/js/data/store.js"></script>
+
     <script src="../assets/js/utils.js"></script>
     <script src="../assets/js/auth.js"></script>
     <script src="../assets/js/components/toast.js"></script>
     <script src="../assets/js/components/sidebar.js"></script>
+
     <script>
-        const usuario = DG93Sidebar.render({ perfil: 'admin', active: 'dashboard' });
+      async function carregarDashboard() {
+        try {
+          // Verifica a sessão do administrador
+          const usuario = await DG93Auth.getUsuarioLogado();
 
-        if (usuario) {
-            const todos = DG93Store.getAgendamentos();
-            document.getElementById('stat-total').textContent = todos.length;
-            document.getElementById('stat-pendentes').textContent = todos.filter(a => a.status === 'AGUARDANDO_CONFIRMACAO').length;
-            document.getElementById('stat-andamento').textContent = todos.filter(a => a.status === 'EM_ANDAMENTO').length;
-            document.getElementById('stat-clientes').textContent = DG93Store.getUsuarios({ perfil: 'cliente' }).length;
+          if (
+            !usuario ||
+            !usuario.sucesso ||
+            usuario.perfil !== "admin"
+          ) {
+            window.location.href = "../login.html";
+            return;
+          }
 
-            const pendentes = todos.filter(a => a.status === 'AGUARDANDO_CONFIRMACAO');
-            document.getElementById('vazio-pendentes').hidden = pendentes.length > 0;
-            document.querySelector('.table-wrap').hidden = pendentes.length === 0;
+          // Renderiza a barra lateral
+          DG93Sidebar.render({
+            perfil: "admin",
+            active: "dashboard",
+          });
 
-            document.getElementById('tabela-pendentes').innerHTML = pendentes.map(a => {
-                const cliente = DG93Store.getUsuario(a.id_user);
-                const servico = DG93Store.getServico(a.id_service);
-                return `
-        <tr>
-          <td>${cliente.nome}</td>
-          <td>${servico.nome_servico}</td>
-          <td>${DG93Utils.formatDate(a.data)} · ${a.hora}</td>
-          <td>${a.local}</td>
-          <td>${DG93Utils.statusBadgeHtml(a.status)}</td>
-          <td class="col-actions"><a href="agendamento-detalhes.html?id=${a.id_agendamento}" class="btn btn-outline btn-sm">Analisar</a></td>
-        </tr>
-      `;
-            }).join('');
+          // Consulta os dados reais no backend
+          const resposta = await fetch(`${API_BASE}/dashboard.php`, {
+            credentials: "include",
+          });
+
+          const resultado = await resposta.json();
+
+          if (!resposta.ok || !resultado.sucesso) {
+            throw new Error(
+              resultado.mensagem || "Erro ao carregar dashboard."
+            );
+          }
+
+          const dados = resultado.dados;
+          // Atualiza os indicadores
+          document.getElementById("stat-total").textContent =
+            dados.total_agendamentos ?? 0;
+
+          document.getElementById("stat-pendentes").textContent =
+            dados.total_aguardando_confirmacao ?? 0;
+
+          document.getElementById("stat-andamento").textContent =
+            dados.total_em_andamento ?? 0;
+
+          document.getElementById("stat-clientes").textContent =
+            dados.total_clientes ?? 0;
+
+          // A tabela será conectada ao backend na próxima etapa.
+          const pendentes =
+            dados.total_aguardando_confirmacao ?? 0;
+
+          document.getElementById("vazio-pendentes").hidden =
+            pendentes > 0;
+
+          document.querySelector(".table-wrap").hidden =
+            pendentes === 0;
+
+        } catch (erro) {
+          console.error("Erro no dashboard:", erro);
+
+          DG93Toast.show(
+            erro.message || "Erro ao carregar o dashboard.",
+            "error"
+          );
         }
-    </script>
-</body>
+      }
 
+      carregarDashboard();
+    </script>
+  </body>
 </html>

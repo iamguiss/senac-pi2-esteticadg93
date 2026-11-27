@@ -192,18 +192,7 @@ class Agendamento
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function alterarStatus($status, $id_agendamento)
-    {
-        $sql = "UPDATE agendamento
-                SET status = :status
-                WHERE id_agendamento = :id_agendamento";
 
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(":status", $status, PDO::PARAM_STR);
-        $stmt->bindParam(":id_agendamento", $id_agendamento, PDO::PARAM_INT);
-
-        return $stmt->execute();
-    }
 
     public function statusAtual($id_agendamento, $novoStatus)
     {
