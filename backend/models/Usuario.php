@@ -96,22 +96,61 @@ class Usuario
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+
     public function listarClientes()
     {
         $sql = "SELECT
-                    id_user,
-                    nome,
-                    email,
-                    cpf,
-                    sexo,
-                    perfil
-                FROM usuarios
-                WHERE perfil = 'cliente'
-                ORDER BY nome ASC";
+                usuarios.id_user,
+                usuarios.nome,
+                usuarios.email,
+                usuarios.cpf,
+                usuarios.sexo,
+                usuarios.perfil,
+                (
+                    SELECT COUNT(*)
+                    FROM agendamento
+                    WHERE agendamento.id_user = usuarios.id_user
+                ) AS qtd_agendamentos
+            FROM usuarios
+            WHERE usuarios.perfil = 'cliente'
+            ORDER BY usuarios.nome ASC";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function atualizarPerfil($id_user, $nome, $email, $sexo)
+    {
+        $sql = "UPDATE usuarios
+            SET nome = :nome,
+                email = :email,
+                sexo = :sexo
+            WHERE id_user = :id_user";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            ":nome" => $nome,
+            ":email" => $email,
+            ":sexo" => $sexo,
+            ":id_user" => $id_user
+        ]);
+
+        if ($stmt->rowCount() > 0) {
+            return true;
+        }
+
+        $verificar = $this->pdo->prepare(
+            "SELECT id_user FROM usuarios WHERE id_user = :id_user"
+        );
+
+        $verificar->execute([
+            ":id_user" => $id_user
+        ]);
+
+        return $verificar->fetch(PDO::FETCH_ASSOC) !== false;
+    }
+
 }

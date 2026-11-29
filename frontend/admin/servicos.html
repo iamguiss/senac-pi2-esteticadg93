@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -5,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Serviços — Administração | DG93</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/variables.css">
@@ -23,7 +25,9 @@
             <main class="app-content">
                 <div class="row-between" style="margin-bottom: var(--space-5);">
                     <h2>Serviços</h2>
-                    <button class="btn btn-primary" id="btn-novo-servico">Novo serviço</button>
+                    <button class="btn btn-primary" id="btn-novo-servico">
+                        Novo serviço
+                    </button>
                 </div>
 
                 <div class="table-wrap">
@@ -51,111 +55,387 @@
                 <h3 id="modal-servico-titulo">Novo serviço</h3>
                 <button class="modal__close" data-modal-close aria-label="Fechar">×</button>
             </div>
+
             <form id="form-servico">
                 <input type="hidden" id="servico-id">
+
                 <div class="field">
                     <label for="servico-nome">Nome do serviço</label>
                     <input type="text" id="servico-nome" class="input" required>
                 </div>
+
                 <div class="field">
                     <label for="servico-categoria">Categoria</label>
-                    <input type="text" id="servico-categoria" class="input"
-                        placeholder="Ex.: Lavagem, Estética, Higienização" required>
+                    <input
+                        type="text"
+                        id="servico-categoria"
+                        class="input"
+                        placeholder="Ex.: Lavagem, Estética, Higienização"
+                        required
+                    >
                 </div>
+
                 <div class="field">
                     <label for="servico-preco">Preço (R$)</label>
-                    <input type="number" id="servico-preco" class="input" min="0" step="0.01" required>
+                    <input
+                        type="number"
+                        id="servico-preco"
+                        class="input"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
                 </div>
-                <div class="field">
-                    <label for="servico-descricao">Descrição</label>
-                    <textarea id="servico-descricao" class="input" rows="3" required></textarea>
-                </div>
-                <div class="checkbox-row">
+
+                <div class="checkbox-row" id="campo-servico-ativo">
                     <input type="checkbox" id="servico-ativo">
-                    <label for="servico-ativo" style="font-weight:500;">Serviço ativo (visível para clientes)</label>
+                    <label for="servico-ativo" style="font-weight:500;">
+                        Serviço ativo (visível para clientes)
+                    </label>
                 </div>
+
                 <div class="modal__actions">
-                    <button type="button" class="btn btn-ghost" data-modal-close>Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Salvar serviço</button>
+                    <button type="button" class="btn btn-ghost" data-modal-close>
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="btn btn-primary" id="btn-salvar-servico">
+                        Salvar serviço
+                    </button>
                 </div>
             </form>
         </div>
     </div>
-    <script src="../assets/js/data/mock-data.js"></script>
-    <script src="../assets/js/data/store.js"></script>
+
     <script src="../assets/js/utils.js"></script>
     <script src="../assets/js/auth.js"></script>
     <script src="../assets/js/components/toast.js"></script>
     <script src="../assets/js/components/modal.js"></script>
     <script src="../assets/js/components/sidebar.js"></script>
+
     <script>
-        const usuario = DG93Sidebar.render({ perfil: 'admin', active: 'servicos' });
+        const usuario = DG93Sidebar.render({
+            perfil: 'admin',
+            active: 'servicos'
+        });
 
         if (usuario) {
-            function renderTabela() {
-                const servicos = DG93Store.getServicos();
-                document.getElementById('tabela-servicos').innerHTML = servicos.map(s => `
-        <tr>
-          <td>${s.nome_servico}</td>
-          <td>${s.categoria}</td>
-          <td>${DG93Utils.formatCurrency(s.preco)}</td>
-          <td><span class="badge ${s.ativo ? 'badge--aprovado' : 'badge--cancelado'}">${s.ativo ? 'Ativo' : 'Inativo'}</span></td>
-          <td class="col-actions">
-            <button class="btn btn-outline btn-sm" data-editar="${s.id_service}">Editar</button>
-            <button class="btn btn-ghost btn-sm" data-alternar="${s.id_service}">${s.ativo ? 'Desativar' : 'Ativar'}</button>
-          </td>
-        </tr>
-      `).join('');
 
-                document.querySelectorAll('[data-editar]').forEach(b => b.addEventListener('click', () => abrirModal(Number(b.dataset.editar))));
-                document.querySelectorAll('[data-alternar]').forEach(b => b.addEventListener('click', () => {
-                    DG93Store.alternarServicoAtivo(Number(b.dataset.alternar));
-                    DG93Toast.show('Status do serviço atualizado.', 'success');
-                    renderTabela();
-                }));
+            let servicos = [];
+
+            const tabela = document.getElementById('tabela-servicos');
+            const form = document.getElementById('form-servico');
+            const btnSalvar = document.getElementById('btn-salvar-servico');
+            const campoAtivo = document.getElementById('campo-servico-ativo');
+
+            // Faz requisições e trata as respostas da API.
+            async function requisicaoAPI(url, opcoes = {}) {
+                const resposta = await fetch(url, {
+                    credentials: 'include',
+                    ...opcoes
+                });
+
+                let dados;
+
+                try {
+                    dados = await resposta.json();
+                } catch {
+                    throw new Error('O servidor retornou uma resposta inválida.');
+                }
+
+                if (!resposta.ok || !dados.sucesso) {
+                    throw new Error(
+                        dados.mensagem || 'Não foi possível concluir a operação.'
+                    );
+                }
+
+                return dados;
             }
 
-            function abrirModal(id) {
-                const form = document.getElementById('form-servico');
-                form.reset();
-                if (id) {
-                    const s = DG93Store.getServico(id);
-                    document.getElementById('modal-servico-titulo').textContent = 'Editar serviço';
-                    document.getElementById('servico-id').value = s.id_service;
-                    document.getElementById('servico-nome').value = s.nome_servico;
-                    document.getElementById('servico-categoria').value = s.categoria;
-                    document.getElementById('servico-preco').value = s.preco;
-                    document.getElementById('servico-descricao').value = s.descricao;
-                    document.getElementById('servico-ativo').checked = s.ativo;
-                } else {
-                    document.getElementById('modal-servico-titulo').textContent = 'Novo serviço';
-                    document.getElementById('servico-id').value = '';
-                    document.getElementById('servico-ativo').checked = true;
+            // Carrega os serviços cadastrados no banco.
+            async function carregarServicos() {
+                tabela.innerHTML = `
+                    <tr>
+                        <td colspan="5">Carregando serviços...</td>
+                    </tr>
+                `;
+
+                try {
+                    const dados = await requisicaoAPI(
+                        `${API_BASE}/servico.php`
+                    );
+
+                    servicos = dados.servicos || [];
+
+                    renderTabela();
+
+                } catch (erro) {
+                    tabela.innerHTML = `
+                        <tr>
+                            <td colspan="5">
+                                Não foi possível carregar os serviços.
+                            </td>
+                        </tr>
+                    `;
+
+                    DG93Toast.show(erro.message, 'error');
                 }
+            }
+
+            // Renderiza a tabela.
+            function renderTabela() {
+
+                if (servicos.length === 0) {
+                    tabela.innerHTML = `
+                        <tr>
+                            <td colspan="5">
+                                Nenhum serviço cadastrado.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tabela.innerHTML = servicos.map(servico => {
+                    const id = Number(servico.id_service);
+                    const ativo = Number(servico.ativo) === 1;
+
+                    return `
+                        <tr>
+                            <td>
+                                ${DG93Utils.escapeHtml(servico.nome_servico)}
+                            </td>
+
+                            <td>
+                                ${DG93Utils.escapeHtml(servico.categoria || '')}
+                            </td>
+
+                            <td>
+                                ${DG93Utils.formatCurrency(servico.preco)}
+                            </td>
+
+                            <td>
+                                <span class="badge ${ativo ? 'badge--aprovado' : 'badge--cancelado'}">
+                                    ${ativo ? 'Ativo' : 'Inativo'}
+                                </span>
+                            </td>
+
+                            <td class="col-actions">
+                                <button
+                                    class="btn btn-outline btn-sm"
+                                    data-editar="${id}"
+                                    type="button"
+                                >
+                                    Editar
+                                </button>
+
+                                <button
+                                    class="btn btn-ghost btn-sm"
+                                    data-alternar="${id}"
+                                    type="button"
+                                >
+                                    ${ativo ? 'Desativar' : 'Ativar'}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Abre o modal para cadastrar ou editar.
+            function abrirModal(id = null) {
+
+                form.reset();
+
+                document.getElementById('servico-id').value = '';
+
+                const titulo = document.getElementById('modal-servico-titulo');
+
+                if (id !== null) {
+
+                    const servico = servicos.find(
+                        item => Number(item.id_service) === Number(id)
+                    );
+
+                    if (!servico) {
+                        DG93Toast.show('Serviço não encontrado.', 'error');
+                        return;
+                    }
+
+                    titulo.textContent = 'Editar serviço';
+
+                    document.getElementById('servico-id').value =
+                        servico.id_service;
+
+                    document.getElementById('servico-nome').value =
+                        servico.nome_servico;
+
+                    document.getElementById('servico-categoria').value =
+                        servico.categoria;
+
+                    document.getElementById('servico-preco').value =
+                        servico.preco;
+
+                    campoAtivo.style.display = 'none';
+
+                } else {
+
+                    titulo.textContent = 'Novo serviço';
+
+                    document.getElementById('servico-ativo').checked = true;
+                    campoAtivo.style.display = '';
+                }
+
                 DG93Modal.open('modal-servico');
             }
 
-            document.getElementById('btn-novo-servico').addEventListener('click', () => abrirModal(null));
+            // Cadastrar ou editar serviço.
+            form.addEventListener('submit', async (evento) => {
+                evento.preventDefault();
 
-            document.getElementById('form-servico').addEventListener('submit', (e) => {
-                e.preventDefault();
                 const id = document.getElementById('servico-id').value;
-                DG93Store.salvarServico({
-                    id_service: id ? Number(id) : undefined,
-                    nome_servico: document.getElementById('servico-nome').value.trim(),
-                    categoria: document.getElementById('servico-categoria').value.trim(),
-                    preco: Number(document.getElementById('servico-preco').value),
-                    descricao: document.getElementById('servico-descricao').value.trim(),
-                    ativo: document.getElementById('servico-ativo').checked
-                });
-                DG93Modal.close('modal-servico');
-                DG93Toast.show(id ? 'Serviço atualizado com sucesso!' : 'Serviço criado com sucesso!', 'success');
-                renderTabela();
+
+                const nome = document.getElementById('servico-nome').value.trim();
+                const categoria = document.getElementById('servico-categoria').value.trim();
+                const preco = Number(document.getElementById('servico-preco').value);
+
+                if (!nome || !categoria || !Number.isFinite(preco) || preco < 0) {
+                    DG93Toast.show('Preencha os campos corretamente.', 'error');
+                    return;
+                }
+
+                let url;
+                let dadosServico;
+
+                if (id) {
+
+                    // Edição.
+                    url = `${API_BASE}/editarServico.php`;
+
+                    dadosServico = {
+                        id_service: Number(id),
+                        nome_servico: nome,
+                        categoria: categoria,
+                        preco: preco
+                    };
+
+                } else {
+
+                    // Cadastro.
+                    url = `${API_BASE}/cadastrarServico.php`;
+
+                    dadosServico = {
+                        nome_servico: nome,
+                        categoria: categoria,
+                        preco: preco,
+                        ativo: document.getElementById('servico-ativo').checked ? 1 : 0
+                    };
+                }
+
+                btnSalvar.disabled = true;
+                btnSalvar.textContent = 'Salvando...';
+
+                try {
+
+                    await requisicaoAPI(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(dadosServico)
+                    });
+
+                    DG93Modal.close('modal-servico');
+
+                    DG93Toast.show(
+                        id
+                            ? 'Serviço atualizado com sucesso!'
+                            : 'Serviço cadastrado com sucesso!',
+                        'success'
+                    );
+
+                    await carregarServicos();
+
+                } catch (erro) {
+
+                    DG93Toast.show(erro.message, 'error');
+
+                } finally {
+
+                    btnSalvar.disabled = false;
+                    btnSalvar.textContent = 'Salvar serviço';
+                }
             });
 
-            renderTabela();
+            // Ativar ou desativar serviço.
+            async function alternarStatus(id, botao) {
+
+                const servico = servicos.find(
+                    item => Number(item.id_service) === Number(id)
+                );
+
+                if (!servico) {
+                    DG93Toast.show('Serviço não encontrado.', 'error');
+                    return;
+                }
+
+                botao.disabled = true;
+
+                try {
+
+                    await requisicaoAPI(
+                        `${API_BASE}/ativarDesativarServico.php`,
+                        {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                id_service: Number(id)
+                            })
+                        }
+                    );
+
+                    DG93Toast.show(
+                        'Status do serviço atualizado.',
+                        'success'
+                    );
+
+                    await carregarServicos();
+
+                } catch (erro) {
+
+                    DG93Toast.show(erro.message, 'error');
+                    botao.disabled = false;
+                }
+            }
+
+            // Eventos da tabela.
+            tabela.addEventListener('click', (evento) => {
+
+                const botaoEditar = evento.target.closest('[data-editar]');
+                const botaoAlternar = evento.target.closest('[data-alternar]');
+
+                if (botaoEditar) {
+                    abrirModal(Number(botaoEditar.dataset.editar));
+                    return;
+                }
+
+                if (botaoAlternar) {
+                    alternarStatus(
+                        Number(botaoAlternar.dataset.alternar),
+                        botaoAlternar
+                    );
+                }
+            });
+
+            // Novo serviço.
+            document
+                .getElementById('btn-novo-servico')
+                .addEventListener('click', () => abrirModal());
+            carregarServicos();
         }
     </script>
-</body>
 
+</body>
 </html>

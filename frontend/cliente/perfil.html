@@ -61,50 +61,101 @@
             </main>
         </div>
     </div>
-    <script src="../assets/js/data/mock-data.js"></script>
-    <script src="../assets/js/data/store.js"></script>
-    <script src="../assets/js/utils.js"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/components/toast.js"></script>
-    <script src="../assets/js/components/sidebar.js"></script>
-    <script>
-        const usuario = DG93Sidebar.render({ perfil: 'cliente', active: 'perfil' });
+    
 
-        if (usuario) {
-            document.getElementById('nome').value = usuario.nome;
-            document.getElementById('email').value = usuario.email;
-            document.getElementById('cpf').value = usuario.cpf;
-            document.getElementById('sexo').value = usuario.sexo;
-            document.getElementById('tipo-perfil').textContent = 'Cliente';
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/components/toast.js"></script>
+<script src="../assets/js/components/sidebar.js"></script>
 
-            const campoNome = document.getElementById('campo-nome');
-            const campoEmail = document.getElementById('campo-email');
+<script>
+  const usuario = DG93Sidebar.render({
+    perfil: "cliente",
+    active: "perfil"
+  });
 
-            document.getElementById('form-perfil').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const nome = document.getElementById('nome').value.trim();
-                const email = document.getElementById('email').value.trim();
+  if (usuario) {
+    const form = document.querySelector("form");
+    const campoNome = document.getElementById("nome");
+    const campoEmail = document.getElementById("email");
+    const campoCpf = document.getElementById("cpf");
+    const campoSexo = document.getElementById("sexo");
+    const botaoSalvar = form.querySelector('button[type="submit"]');
 
-                const nomeOk = nome.split(' ').filter(Boolean).length >= 2;
-                const emailOk = /\S+@\S+\.\S+/.test(email);
-                campoNome.classList.toggle('has-error', !nomeOk);
-                campoEmail.classList.toggle('has-error', !emailOk);
-                if (!nomeOk || !emailOk) return;
+    async function carregarPerfil() {
+      try {
+        const resposta = await fetch(`${API_BASE}/meuPerfil.php`, {
+          method: "GET",
+          credentials: "include"
+        });
 
-                const btn = document.getElementById('btn-salvar');
-                const label = document.getElementById('btn-salvar-label');
-                btn.disabled = true;
-                label.innerHTML = '<span class="spinner"></span> Salvando...';
+        const dados = await resposta.json();
 
-                setTimeout(() => {
-                    DG93Store.atualizarUsuario(usuario.id_user, { nome, email, sexo: document.getElementById('sexo').value });
-                    btn.disabled = false;
-                    label.textContent = 'Salvar alterações';
-                    DG93Toast.show('Perfil atualizado com sucesso!', 'success');
-                }, 500);
-            });
+        if (!resposta.ok || !dados.sucesso) {
+          throw new Error(dados.mensagem || "Erro ao carregar perfil.");
         }
-    </script>
-</body>
 
+        const cliente = dados.cliente;
+
+        campoNome.value = cliente.nome || "";
+        campoEmail.value = cliente.email || "";
+        campoCpf.value = cliente.cpf || "";
+        campoSexo.value = cliente.sexo || "";
+      } catch (erro) {
+        DG93Toast.show(erro.message, "error");
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const nome = campoNome.value.trim();
+      const email = campoEmail.value.trim();
+      const sexo = campoSexo.value;
+
+      if (nome.split(/\s+/).length < 2) {
+        DG93Toast.show("Informe seu nome completo.", "error");
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        DG93Toast.show("Informe um e-mail válido.", "error");
+        return;
+      }
+
+      botaoSalvar.disabled = true;
+      const textoOriginal = botaoSalvar.textContent;
+      botaoSalvar.textContent = "Salvando...";
+
+      try {
+        const resposta = await fetch(`${API_BASE}/atualizarPerfil.php`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ nome, email, sexo })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok || !dados.sucesso) {
+          throw new Error(dados.mensagem || "Erro ao atualizar perfil.");
+        }
+
+        DG93Toast.show("Perfil atualizado com sucesso!", "success");
+        await carregarPerfil();
+      } catch (erro) {
+        DG93Toast.show(erro.message, "error");
+      } finally {
+        botaoSalvar.disabled = false;
+        botaoSalvar.textContent = textoOriginal;
+      }
+    });
+
+    carregarPerfil();
+  }
+</script>
+</body>
 </html>
+

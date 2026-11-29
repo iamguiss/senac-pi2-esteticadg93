@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -14,15 +15,15 @@
 
 <body>
 
-
-    <!-- Header -->
     <header id="dg93-navbar" class="navbar"></header>
+
     <main>
         <section style="background: var(--dg-black); color: var(--dg-white); padding: var(--space-7) 0;">
             <div class="container">
                 <h1 style="color:#fff; font-size: var(--fs-h2);">Serviços e valores</h1>
-                <p style="color: var(--dg-metal); margin-top: var(--space-2);">Preços fixos e transparentes. Escolha um
-                    serviço para iniciar o agendamento.</p>
+                <p style="color: var(--dg-metal); margin-top: var(--space-2);">
+                    Preços fixos e transparentes. Escolha um serviço para iniciar o agendamento.
+                </p>
             </div>
         </section>
 
@@ -37,7 +38,7 @@
             </div>
 
             <div class="grid-services" id="dg93-lista-servicos">
-                <!-- injetado via JS -->
+                <p>Carregando serviços...</p>
             </div>
 
             <div class="empty-state" id="dg93-servicos-vazio" hidden>
@@ -47,56 +48,112 @@
         </section>
     </main>
 
-    <!-- Footer -->
-
     <footer id="dg93-footer" class="site-footer"></footer>
 
-    <script src="assets/js/data/mock-data.js"></script>
-    <script src="assets/js/data/store.js"></script>
     <script src="assets/js/utils.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/components/toast.js"></script>
     <script src="assets/js/components/navbar.js"></script>
     <script src="assets/js/components/footer.js"></script>
+
     <script>
         DG93Navbar.render('servicos');
         DG93Footer.render();
 
-        const todosServicos = DG93Store.getServicos({ somenteAtivos: true });
-        const categorias = [...new Set(todosServicos.map(s => s.categoria))];
+        const containerServicos = document.getElementById('dg93-lista-servicos');
         const selectCategoria = document.getElementById('filtro-categoria');
-        categorias.forEach(c => {
-            const opt = document.createElement('option');
-            opt.value = c; opt.textContent = c;
-            selectCategoria.appendChild(opt);
-        });
+        const vazio = document.getElementById('dg93-servicos-vazio');
 
-        function renderServicos(categoria) {
-            const lista = categoria ? todosServicos.filter(s => s.categoria === categoria) : todosServicos;
-            const container = document.getElementById('dg93-lista-servicos');
-            const vazio = document.getElementById('dg93-servicos-vazio');
+        let todosServicos = [];
 
-            vazio.hidden = lista.length > 0;
-            container.innerHTML = lista.map(s => `
-      <article class="service-card">
-        <div class="service-card__media">Foto do serviço</div>
-        <div class="service-card__body">
-          <span class="service-card__category">${s.categoria}</span>
-          <h3>${s.nome_servico}</h3>
-          <p>${s.descricao}</p>
-          <div class="service-card__price">${DG93Utils.formatCurrency(s.preco)}</div>
-        </div>
-        <div class="service-card__footer">
-          <a href="cadastro.html" class="btn btn-dark btn-block">Agendar este serviço</a>
-        </div>
-      </article>
-    `).join('');
+        async function carregarServicos() {
+            containerServicos.innerHTML = '<p>Carregando serviços...</p>';
+
+            try {
+                const resposta = await fetch(`${API_BASE}/servico.php`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok || !dados.sucesso) {
+                    throw new Error(dados.mensagem || 'Não foi possível carregar os serviços.');
+                }
+
+                todosServicos = (dados.servicos || []).filter(
+                    servico => Number(servico.ativo) === 1
+                );
+
+                carregarCategorias();
+                renderServicos('');
+
+            } catch (erro) {
+                containerServicos.innerHTML = '<p>Não foi possível carregar os serviços. Atualize a página e tente novamente.</p>';
+                DG93Toast.show(erro.message, 'error');
+            }
         }
 
-        selectCategoria.addEventListener('change', (e) => renderServicos(e.target.value));
-        renderServicos('');
+        function carregarCategorias() {
+            const categorias = [...new Set(
+                todosServicos
+                    .map(servico => servico.categoria)
+                    .filter(categoria => categoria)
+            )];
+
+            selectCategoria.innerHTML = '<option value="">Todas as categorias</option>';
+
+            categorias.forEach(categoria => {
+                const opcao = document.createElement('option');
+                opcao.value = categoria;
+                opcao.textContent = categoria;
+                selectCategoria.appendChild(opcao);
+            });
+        }
+
+        function renderServicos(categoria) {
+            const lista = categoria
+                ? todosServicos.filter(servico => servico.categoria === categoria)
+                : todosServicos;
+
+            vazio.hidden = lista.length > 0;
+
+            if (lista.length === 0) {
+                containerServicos.innerHTML = '';
+                return;
+            }
+
+            containerServicos.innerHTML = lista.map(servico => `
+                <article class="service-card">
+                    <div class="service-card__media">Foto do serviço</div>
+
+                    <div class="service-card__body">
+                        <span class="service-card__category">
+                            ${DG93Utils.escapeHtml(servico.categoria || '')}
+                        </span>
+
+                        <h3>${DG93Utils.escapeHtml(servico.nome_servico)}</h3>
+
+                        <div class="service-card__price">
+                            ${DG93Utils.formatCurrency(servico.preco)}
+                        </div>
+                    </div>
+
+                    <div class="service-card__footer">
+                        <a href="cadastro.html" class="btn btn-dark btn-block">
+                            Agendar este serviço
+                        </a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        selectCategoria.addEventListener('change', evento => {
+            renderServicos(evento.target.value);
+        });
+
+        carregarServicos();
     </script>
 
 </body>
-
 </html>

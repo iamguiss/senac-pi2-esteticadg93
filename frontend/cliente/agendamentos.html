@@ -1,120 +1,228 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Meus agendamentos — Área do cliente | DG93</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/variables.css">
-    <link rel="stylesheet" href="../assets/css/base.css">
-    <link rel="stylesheet" href="../assets/css/components.css">
-</head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/variables.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+  </head>
 
-<body>
-
+  <body>
     <!-- Área do cliente -->
     <div class="app-shell">
-        <aside id="dg93-sidebar" class="app-sidebar"></aside>
-      
-        <div class="app-main">
-          <header id="dg93-topbar" class="app-topbar"></header>
-      
-          <main class="app-content">
-            <div class="row-between" style="margin-bottom: var(--space-5);">
-              <h2>Meus agendamentos</h2>
-              <a href="agendar.html" class="btn btn-primary">Novo agendamento</a>
-            </div>
-      
-            <div class="field" style="max-width:260px; margin-bottom: var(--space-5);">
-              <label for="filtro-status">Filtrar por status</label>
-              <select id="filtro-status" class="select">
-                <option value="">Todos os status</option>
-              </select>
-            </div>
-      
-            <div class="stack" id="lista-agendamentos"></div>
-            <div class="empty-state" id="vazio" hidden>
-              <h3>Nenhum agendamento encontrado</h3>
-              <p>Ajuste o filtro ou crie um novo agendamento.</p>
-            </div>
-            <div class="pagination" id="paginacao"></div>
-          </main>
-        </div>
+      <aside id="dg93-sidebar" class="app-sidebar"></aside>
+
+      <div class="app-main">
+        <header id="dg93-topbar" class="app-topbar"></header>
+
+        <main class="app-content">
+          <div class="row-between" style="margin-bottom: var(--space-5)">
+            <h2>Meus agendamentos</h2>
+            <a href="agendar.html" class="btn btn-primary">Novo agendamento</a>
+          </div>
+
+          <div
+            class="field"
+            style="max-width: 260px; margin-bottom: var(--space-5)"
+          >
+            <label for="filtro-status">Filtrar por status</label>
+            <select id="filtro-status" class="select">
+              <option value="">Todos os status</option>
+            </select>
+          </div>
+
+          <div class="stack" id="lista-agendamentos"></div>
+          <div class="empty-state" id="vazio" hidden>
+            <h3>Nenhum agendamento encontrado</h3>
+            <p>Ajuste o filtro ou crie um novo agendamento.</p>
+          </div>
+          <div class="pagination" id="paginacao"></div>
+        </main>
       </div>
-<script src="../assets/js/data/mock-data.js"></script>
-<script src="../assets/js/data/store.js"></script>
-<script src="../assets/js/utils.js"></script>
-<script src="../assets/js/auth.js"></script>
-<script src="../assets/js/components/toast.js"></script>
-<script src="../assets/js/components/sidebar.js"></script>
-<script>
-  const usuario = DG93Sidebar.render({ perfil: 'cliente', active: 'agendamentos' });
+    </div>
 
-  if (usuario) {
-    const PAGE_SIZE = 4;
-    let paginaAtual = 1;
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/components/toast.js"></script>
+    <script src="../assets/js/components/sidebar.js"></script>
+    <script>
+      async function carregarAgendamentos() {
+        try {
+          // Verifica se o cliente está autenticado
+          const usuario = await DG93Auth.getUsuarioLogado();
 
-    const selectStatus = document.getElementById('filtro-status');
-    Object.entries(DG93Utils.STATUS_LABELS).forEach(([valor, label]) => {
-      const opt = document.createElement('option');
-      opt.value = valor; opt.textContent = label;
-      selectStatus.appendChild(opt);
-    });
+          if (!usuario || !usuario.sucesso || usuario.perfil !== "cliente") {
+            window.location.href = "../login.html";
+            return;
+          }
 
-    function getFiltrados() {
-      const status = selectStatus.value;
-      return DG93Store.getAgendamentos({ id_user: usuario.id_user, status: status || undefined });
-    }
+          // Renderiza a sidebar
+          await DG93Sidebar.render({
+            perfil: "cliente",
+            active: "agendamentos",
+          });
 
-    function renderPagina() {
-      const todos = getFiltrados();
-      const totalPaginas = Math.max(1, Math.ceil(todos.length / PAGE_SIZE));
-      paginaAtual = Math.min(paginaAtual, totalPaginas);
-      const inicio = (paginaAtual - 1) * PAGE_SIZE;
-      const pagina = todos.slice(inicio, inicio + PAGE_SIZE);
+          // Busca os agendamentos reais no banco de dados
+          const resposta = await fetch(`${API_BASE}/meusAgendamentos.php`, {
+            method: "GET",
+            credentials: "include",
+          });
 
-      document.getElementById('vazio').hidden = todos.length > 0;
+          const resultado = await resposta.json();
 
-      document.getElementById('lista-agendamentos').innerHTML = pagina.map(a => {
-        const servico = DG93Store.getServico(a.id_service);
-        return `
-          <article class="appointment-card" data-status="${a.status}">
-            <div class="appointment-card__head">
-              <h3>${servico.nome_servico}</h3>
-              ${DG93Utils.statusBadgeHtml(a.status)}
-            </div>
-            <div class="appointment-card__meta">
-              <span><strong>Data:</strong> ${DG93Utils.formatDate(a.data)} às ${a.hora}</span>
-              <span><strong>Local:</strong> ${a.local}</span>
-              <span><strong>Valor:</strong> ${DG93Utils.formatCurrency(servico.preco)}</span>
-            </div>
-            <div class="appointment-card__actions">
-              <a href="agendamento-detalhes.html?id=${a.id_agendamento}" class="btn btn-outline btn-sm">Ver detalhes</a>
-            </div>
-          </article>
+          if (!resposta.ok || !resultado.sucesso) {
+            throw new Error(
+              resultado.mensagem || "Erro ao carregar agendamentos.",
+            );
+          }
+
+          const agendamentos = resultado.agendamentos || [];
+
+          const PAGE_SIZE = 4;
+          let paginaAtual = 1;
+
+          const selectStatus = document.getElementById("filtro-status");
+          const lista = document.getElementById("lista-agendamentos");
+          const vazio = document.getElementById("vazio");
+          const paginacao = document.getElementById("paginacao");
+
+          // Preenche o filtro com os status disponíveis
+          Object.entries(DG93Utils.STATUS_LABELS).forEach(([valor, label]) => {
+            const opcao = document.createElement("option");
+            opcao.value = valor;
+            opcao.textContent = label;
+            selectStatus.appendChild(opcao);
+          });
+
+          function renderPagina() {
+            // Filtra os agendamentos
+            const filtrados = agendamentos.filter(
+              (a) => !selectStatus.value || a.status === selectStatus.value,
+            );
+
+            const totalPaginas = Math.max(
+              1,
+              Math.ceil(filtrados.length / PAGE_SIZE),
+            );
+
+            paginaAtual = Math.min(paginaAtual, totalPaginas);
+
+            const inicio = (paginaAtual - 1) * PAGE_SIZE;
+            const pagina = filtrados.slice(inicio, inicio + PAGE_SIZE);
+
+            // Exibe ou esconde a mensagem de lista vazia
+            vazio.hidden = filtrados.length > 0;
+            lista.hidden = filtrados.length === 0;
+
+            lista.innerHTML = "";
+
+            // Monta os cards dos agendamentos
+            pagina.forEach((a) => {
+              const artigo = document.createElement("article");
+
+              artigo.className = "appointment-card";
+              artigo.dataset.status = a.status;
+
+              artigo.innerHTML = `
+          <div class="appointment-card__head">
+            <h3>${DG93Utils.escapeHtml(a.nome_servico)}</h3>
+            ${DG93Utils.statusBadgeHtml(a.status)}
+          </div>
+
+          <div class="appointment-card__meta">
+            <span>
+              <strong>Data:</strong>
+              ${DG93Utils.formatDate(a.data)} às
+              ${DG93Utils.escapeHtml(a.hora)}
+            </span>
+
+            <span>
+              <strong>Local:</strong>
+              ${DG93Utils.escapeHtml(a.local)}
+            </span>
+
+            <span>
+              <strong>Valor:</strong>
+              ${DG93Utils.formatCurrency(a.preco)}
+            </span>
+          </div>
+
+          <div class="appointment-card__actions">
+            <a
+              href="agendamento-detalhes.html?id=${encodeURIComponent(a.id_agendamento)}"
+              class="btn btn-outline btn-sm"
+            >
+              Ver detalhes
+            </a>
+          </div>
         `;
-      }).join('');
 
-      const paginacao = document.getElementById('paginacao');
-      if (totalPaginas <= 1) { paginacao.innerHTML = ''; return; }
-      let botoes = `<button ${paginaAtual === 1 ? 'disabled' : ''} data-p="${paginaAtual - 1}">‹</button>`;
-      for (let p = 1; p <= totalPaginas; p++) {
-        botoes += `<button ${p === paginaAtual ? 'aria-current="page"' : ''} data-p="${p}">${p}</button>`;
+              lista.appendChild(artigo);
+            });
+
+            // Monta a paginação
+            paginacao.innerHTML = "";
+
+            if (totalPaginas <= 1) return;
+
+            let botoes = `
+        <button
+          ${paginaAtual === 1 ? "disabled" : ""}
+          data-p="${paginaAtual - 1}"
+        >‹</button>
+      `;
+
+            for (let p = 1; p <= totalPaginas; p++) {
+              botoes += `
+          <button
+            ${p === paginaAtual ? 'aria-current="page"' : ""}
+            data-p="${p}"
+          >${p}</button>
+        `;
+            }
+
+            botoes += `
+        <button
+          ${paginaAtual === totalPaginas ? "disabled" : ""}
+          data-p="${paginaAtual + 1}"
+        >›</button>
+      `;
+
+            paginacao.innerHTML = botoes;
+
+            paginacao.querySelectorAll("button").forEach((botao) => {
+              botao.addEventListener("click", () => {
+                paginaAtual = Number(botao.dataset.p);
+                renderPagina();
+              });
+            });
+          }
+
+          // Atualiza a lista quando o filtro mudar
+          selectStatus.addEventListener("change", () => {
+            paginaAtual = 1;
+            renderPagina();
+          });
+
+          renderPagina();
+        } catch (erro) {
+          console.error("Erro ao carregar agendamentos:", erro);
+
+          DG93Toast.show(
+            erro.message || "Erro ao carregar agendamentos.",
+            "error",
+          );
+        }
       }
-      botoes += `<button ${paginaAtual === totalPaginas ? 'disabled' : ''} data-p="${paginaAtual + 1}">›</button>`;
-      paginacao.innerHTML = botoes;
-      paginacao.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-        paginaAtual = Number(b.dataset.p);
-        renderPagina();
-      }));
-    }
 
-    selectStatus.addEventListener('change', () => { paginaAtual = 1; renderPagina(); });
-    renderPagina();
-  }
-</script>
-</body>
-
+      carregarAgendamentos();
+    </script>
+  </body>
 </html>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -14,7 +15,6 @@
 
 <body>
 
-  <!-- Área do cliente -->
   <div class="app-shell">
     <aside id="dg93-sidebar" class="app-sidebar"></aside>
 
@@ -51,14 +51,19 @@
 
         <div class="row-between" style="margin-bottom: var(--space-4);">
           <h3>Próximos agendamentos</h3>
-          <a href="agendamentos.html" style="font-size: var(--fs-caption); font-weight:600; color:var(--dg-red);">Ver
-            todos</a>
+          <a href="agendamentos.html" style="font-size: var(--fs-caption); font-weight:600; color:var(--dg-red);">
+            Ver todos
+          </a>
         </div>
+
         <div class="stack" id="lista-proximos"></div>
+
         <div class="empty-state" id="vazio-proximos" hidden>
           <h3>Nenhum agendamento em aberto</h3>
           <p>Que tal agendar seu próximo serviço?</p>
-          <a href="agendar.html" class="btn btn-primary" style="margin-top:var(--space-4);">Agendar serviço</a>
+          <a href="agendar.html" class="btn btn-primary" style="margin-top:var(--space-4);">
+            Agendar serviço
+          </a>
         </div>
       </main>
 
@@ -70,51 +75,85 @@
       </main>
     </div>
   </div>
-  <script src="../assets/js/data/mock-data.js"></script>
-  <script src="../assets/js/data/store.js"></script>
+
   <script src="../assets/js/utils.js"></script>
   <script src="../assets/js/auth.js"></script>
   <script src="../assets/js/components/toast.js"></script>
   <script src="../assets/js/components/sidebar.js"></script>
+
   <script>
     const usuario = DG93Sidebar.render({ perfil: 'cliente', active: 'dashboard' });
 
     if (usuario) {
-      setTimeout(() => {
-        document.getElementById('carregando').remove();
-        document.getElementById('conteudo').hidden = false;
+      async function carregarDashboard() {
+        const carregando = document.getElementById('carregando');
+        const conteudo = document.getElementById('conteudo');
 
-        document.getElementById('saudacao').textContent = `Olá, ${usuario.nome.split(' ')[0]}`;
+        try {
+          const resposta = await fetch(`${API_BASE}/meusAgendamentos.php`, {
+            method: 'GET',
+            credentials: 'include'
+          });
 
-        const agendamentos = DG93Store.getAgendamentos({ id_user: usuario.id_user });
-        document.getElementById('stat-total').textContent = agendamentos.length;
-        document.getElementById('stat-aguardando').textContent = agendamentos.filter(a => a.status === 'AGUARDANDO_CONFIRMACAO').length;
-        document.getElementById('stat-andamento').textContent = agendamentos.filter(a => a.status === 'EM_ANDAMENTO').length;
-        document.getElementById('stat-concluido').textContent = agendamentos.filter(a => a.status === 'CONCLUIDO').length;
+          const dados = await resposta.json();
 
-        const proximos = agendamentos.filter(a => !['CONCLUIDO', 'CANCELADO', 'NEGADO'].includes(a.status)).slice(0, 3);
-        document.getElementById('vazio-proximos').hidden = proximos.length > 0;
+          if (!resposta.ok || !dados.sucesso) {
+            throw new Error(dados.mensagem || 'Não foi possível carregar seus agendamentos');
+          }
 
-        document.getElementById('lista-proximos').innerHTML = proximos.map(a => {
-          const servico = DG93Store.getServico(a.id_service);
-          return `
-          <article class="appointment-card" data-status="${a.status}">
-            <div class="appointment-card__head">
-              <h3>${servico.nome_servico}</h3>
-              ${DG93Utils.statusBadgeHtml(a.status)}
-            </div>
-            <div class="appointment-card__meta">
-              <span><strong>Data:</strong> ${DG93Utils.formatDate(a.data)} às ${a.hora}</span>
-              <span><strong>Local:</strong> ${a.local}</span>
-              <span><strong>Valor:</strong> ${DG93Utils.formatCurrency(servico.preco)}</span>
-            </div>
-            <div class="appointment-card__actions">
-              <a href="agendamento-detalhes.html?id=${a.id_agendamento}" class="btn btn-outline btn-sm">Ver detalhes</a>
-            </div>
-          </article>
-        `;
-        }).join('');
-      }, 400);
+          const agendamentos = Array.isArray(dados.agendamentos)
+            ? dados.agendamentos
+            : [];
+
+          document.getElementById('saudacao').textContent =
+            `Olá, ${(usuario.nome || 'cliente').split(' ')[0]}`;
+
+          document.getElementById('stat-total').textContent = agendamentos.length;
+
+          document.getElementById('stat-aguardando').textContent =
+            agendamentos.filter(a => a.status === 'AGUARDANDO_CONFIRMACAO').length;
+
+          document.getElementById('stat-andamento').textContent =
+            agendamentos.filter(a => a.status === 'EM_ANDAMENTO').length;
+
+          document.getElementById('stat-concluido').textContent =
+            agendamentos.filter(a => a.status === 'CONCLUIDO').length;
+
+          const proximos = agendamentos
+            .filter(a => !['CONCLUIDO', 'CANCELADO', 'NEGADO'].includes(a.status))
+            .slice(0, 3);
+
+          document.getElementById('vazio-proximos').hidden = proximos.length > 0;
+
+          document.getElementById('lista-proximos').innerHTML = proximos.map(a => `
+            <article class="appointment-card" data-status="${DG93Utils.escapeHtml(a.status || '')}">
+              <div class="appointment-card__head">
+                <h3>${DG93Utils.escapeHtml(a.nome_servico || '')}</h3>
+                ${DG93Utils.statusBadgeHtml(a.status)}
+              </div>
+              <div class="appointment-card__meta">
+                <span><strong>Data:</strong> ${DG93Utils.formatDate(a.data)} às ${DG93Utils.escapeHtml(a.hora || '')}</span>
+                <span><strong>Local:</strong> ${DG93Utils.escapeHtml(a.local || '')}</span>
+                <span><strong>Valor:</strong> ${DG93Utils.formatCurrency(a.preco)}</span>
+              </div>
+              <div class="appointment-card__actions">
+                <a href="agendamento-detalhes.html?id=${encodeURIComponent(a.id_agendamento)}" class="btn btn-outline btn-sm">
+                  Ver detalhes
+                </a>
+              </div>
+            </article>
+          `).join('');
+
+          carregando.remove();
+          conteudo.hidden = false;
+
+        } catch (erro) {
+          carregando.remove();
+          DG93Toast.show(erro.message || 'Erro ao carregar dashboard', 'error');
+        }
+      }
+
+      carregarDashboard();
     }
   </script>
 </body>

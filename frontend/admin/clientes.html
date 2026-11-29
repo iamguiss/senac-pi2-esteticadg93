@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -41,6 +42,7 @@
             <tbody id="tabela-clientes"></tbody>
           </table>
         </div>
+
         <div class="empty-state" id="vazio" hidden>
           <h3>Nenhum cliente encontrado</h3>
           <p>Tente buscar por outro nome ou e-mail.</p>
@@ -48,43 +50,77 @@
       </main>
     </div>
   </div>
-  <script src="../assets/js/data/mock-data.js"></script>
-  <script src="../assets/js/data/store.js"></script>
+
   <script src="../assets/js/utils.js"></script>
   <script src="../assets/js/auth.js"></script>
   <script src="../assets/js/components/toast.js"></script>
   <script src="../assets/js/components/sidebar.js"></script>
+
   <script>
     const usuario = DG93Sidebar.render({ perfil: 'admin', active: 'clientes' });
 
     if (usuario) {
-      const clientes = DG93Store.getUsuarios({ perfil: 'cliente' });
+      let clientes = [];
+
+      const tabela = document.getElementById('tabela-clientes');
+      const campoBusca = document.getElementById('busca-cliente');
+      const vazio = document.getElementById('vazio');
+      const tabelaWrap = document.querySelector('.table-wrap');
 
       function render(filtro = '') {
         const termo = filtro.trim().toLowerCase();
-        const lista = clientes.filter(c => c.nome.toLowerCase().includes(termo) || c.email.toLowerCase().includes(termo));
 
-        document.getElementById('vazio').hidden = lista.length > 0;
-        document.querySelector('.table-wrap').hidden = lista.length === 0;
+        const lista = clientes.filter(cliente =>
+          (cliente.nome || '').toLowerCase().includes(termo) ||
+          (cliente.email || '').toLowerCase().includes(termo)
+        );
 
-        document.getElementById('tabela-clientes').innerHTML = lista.map(c => {
-          const qtdAgendamentos = DG93Store.getAgendamentos({ id_user: c.id_user }).length;
-          return `
+        vazio.hidden = lista.length > 0;
+        tabelaWrap.hidden = lista.length === 0;
+
+        tabela.innerHTML = lista.map(cliente => `
           <tr>
-            <td>${c.nome}</td>
-            <td>${c.email}</td>
-            <td>${c.cpf}</td>
-            <td>${qtdAgendamentos}</td>
-            <td class="col-actions"><a href="agendamentos.html" class="btn btn-outline btn-sm">Ver agendamentos</a></td>
+            <td>${DG93Utils.escapeHtml(cliente.nome || '')}</td>
+            <td>${DG93Utils.escapeHtml(cliente.email || '')}</td>
+            <td>${DG93Utils.escapeHtml(cliente.cpf || '')}</td>
+            <td>${Number(cliente.qtd_agendamentos)}</td>
+            <td class="col-actions">
+              <a href="agendamentos.html" class="btn btn-outline btn-sm">Ver agendamentos</a>
+            </td>
           </tr>
-        `;
-        }).join('');
+        `).join('');
       }
 
-      document.getElementById('busca-cliente').addEventListener('input', (e) => render(e.target.value));
-      render();
+      async function carregarClientes() {
+        try {
+          const resposta = await fetch(`${API_BASE}/listarClientes.php`, {
+            method: 'GET',
+            credentials: 'include'
+          });
+
+          const dados = await resposta.json();
+
+          if (!resposta.ok || !dados.sucesso) {
+            throw new Error(dados.mensagem || 'Não foi possível carregar os clientes');
+          }
+
+          clientes = Array.isArray(dados.clientes) ? dados.clientes : [];
+          render(campoBusca.value);
+
+        } catch (erro) {
+          DG93Toast.show(erro.message || 'Erro ao carregar clientes', 'error');
+          clientes = [];
+          render();
+        }
+      }
+
+      campoBusca.addEventListener('input', evento => {
+        render(evento.target.value);
+      });
+
+      carregarClientes();
     }
   </script>
-</body>
 
+</body>
 </html>
