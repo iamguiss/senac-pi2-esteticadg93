@@ -1,3 +1,4 @@
+
 <?php
 
 class Servico
@@ -24,7 +25,6 @@ class Servico
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
-
     public function cadastrarServico($nome_servico, $preco, $ativo, $categoria)
     {
         $sql = "INSERT INTO servicos
@@ -43,8 +43,6 @@ class Servico
 
         return $this->pdo->lastInsertId();
     }
-
-
 
     public function editarServico($id_service, $nome_servico, $preco, $categoria)
     {
@@ -78,6 +76,19 @@ class Servico
         return $consulta->fetchColumn() !== false;
     }
 
+    public function excluirServico($id_service)
+    {
+        $sql = "DELETE FROM servicos
+                WHERE id_service = :id_service";
+
+        $excluir = $this->pdo->prepare($sql);
+
+        $excluir->execute([
+            ":id_service" => $id_service
+        ]);
+
+        return $excluir->rowCount() > 0;
+    }
 
     public function alternarStatus($id_service)
     {
@@ -123,6 +134,7 @@ class Servico
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
+
             throw $e;
         }
     }

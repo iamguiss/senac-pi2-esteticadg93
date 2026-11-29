@@ -48,7 +48,6 @@
         </div>
     </div>
 
-    <!-- Modal: criar/editar serviço -->
     <div class="modal-overlay" id="modal-servico">
         <div class="modal">
             <div class="modal__head">
@@ -120,7 +119,6 @@
         });
 
         if (usuario) {
-
             let servicos = [];
 
             const tabela = document.getElementById('tabela-servicos');
@@ -128,7 +126,6 @@
             const btnSalvar = document.getElementById('btn-salvar-servico');
             const campoAtivo = document.getElementById('campo-servico-ativo');
 
-            // Faz requisições e trata as respostas da API.
             async function requisicaoAPI(url, opcoes = {}) {
                 const resposta = await fetch(url, {
                     credentials: 'include',
@@ -152,7 +149,6 @@
                 return dados;
             }
 
-            // Carrega os serviços cadastrados no banco.
             async function carregarServicos() {
                 tabela.innerHTML = `
                     <tr>
@@ -182,9 +178,7 @@
                 }
             }
 
-            // Renderiza a tabela.
             function renderTabela() {
-
                 if (servicos.length === 0) {
                     tabela.innerHTML = `
                         <tr>
@@ -236,15 +230,21 @@
                                 >
                                     ${ativo ? 'Desativar' : 'Ativar'}
                                 </button>
+
+                                <button
+                                    class="btn btn-ghost btn-sm"
+                                    data-excluir="${id}"
+                                    type="button"
+                                >
+                                    Excluir
+                                </button>
                             </td>
                         </tr>
                     `;
                 }).join('');
             }
 
-            // Abre o modal para cadastrar ou editar.
             function abrirModal(id = null) {
-
                 form.reset();
 
                 document.getElementById('servico-id').value = '';
@@ -252,7 +252,6 @@
                 const titulo = document.getElementById('modal-servico-titulo');
 
                 if (id !== null) {
-
                     const servico = servicos.find(
                         item => Number(item.id_service) === Number(id)
                     );
@@ -279,7 +278,6 @@
                     campoAtivo.style.display = 'none';
 
                 } else {
-
                     titulo.textContent = 'Novo serviço';
 
                     document.getElementById('servico-ativo').checked = true;
@@ -289,7 +287,6 @@
                 DG93Modal.open('modal-servico');
             }
 
-            // Cadastrar ou editar serviço.
             form.addEventListener('submit', async (evento) => {
                 evento.preventDefault();
 
@@ -308,8 +305,6 @@
                 let dadosServico;
 
                 if (id) {
-
-                    // Edição.
                     url = `${API_BASE}/editarServico.php`;
 
                     dadosServico = {
@@ -320,8 +315,6 @@
                     };
 
                 } else {
-
-                    // Cadastro.
                     url = `${API_BASE}/cadastrarServico.php`;
 
                     dadosServico = {
@@ -336,7 +329,6 @@
                 btnSalvar.textContent = 'Salvando...';
 
                 try {
-
                     await requisicaoAPI(url, {
                         method: 'POST',
                         headers: {
@@ -357,19 +349,15 @@
                     await carregarServicos();
 
                 } catch (erro) {
-
                     DG93Toast.show(erro.message, 'error');
 
                 } finally {
-
                     btnSalvar.disabled = false;
                     btnSalvar.textContent = 'Salvar serviço';
                 }
             });
 
-            // Ativar ou desativar serviço.
             async function alternarStatus(id, botao) {
-
                 const servico = servicos.find(
                     item => Number(item.id_service) === Number(id)
                 );
@@ -382,7 +370,6 @@
                 botao.disabled = true;
 
                 try {
-
                     await requisicaoAPI(
                         `${API_BASE}/ativarDesativarServico.php`,
                         {
@@ -404,17 +391,64 @@
                     await carregarServicos();
 
                 } catch (erro) {
-
                     DG93Toast.show(erro.message, 'error');
                     botao.disabled = false;
                 }
             }
 
-            // Eventos da tabela.
-            tabela.addEventListener('click', (evento) => {
+            async function excluirServico(id, botao) {
+                const servico = servicos.find(
+                    item => Number(item.id_service) === Number(id)
+                );
 
+                if (!servico) {
+                    DG93Toast.show('Serviço não encontrado.', 'error');
+                    return;
+                }
+
+                const confirmar = window.confirm(
+                    `Tem certeza que deseja excluir o serviço "${servico.nome_servico}"? Esta ação não poderá ser desfeita.`
+                );
+
+                if (!confirmar) {
+                    return;
+                }
+
+                botao.disabled = true;
+                botao.textContent = 'Excluindo...';
+
+                try {
+                    await requisicaoAPI(
+                        `${API_BASE}/excluirServico.php`,
+                        {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                id_service: Number(id)
+                            })
+                        }
+                    );
+
+                    DG93Toast.show(
+                        'Serviço excluído com sucesso!',
+                        'success'
+                    );
+
+                    await carregarServicos();
+
+                } catch (erro) {
+                    DG93Toast.show(erro.message, 'error');
+                    botao.disabled = false;
+                    botao.textContent = 'Excluir';
+                }
+            }
+
+            tabela.addEventListener('click', (evento) => {
                 const botaoEditar = evento.target.closest('[data-editar]');
                 const botaoAlternar = evento.target.closest('[data-alternar]');
+                const botaoExcluir = evento.target.closest('[data-excluir]');
 
                 if (botaoEditar) {
                     abrirModal(Number(botaoEditar.dataset.editar));
@@ -426,13 +460,21 @@
                         Number(botaoAlternar.dataset.alternar),
                         botaoAlternar
                     );
+                    return;
+                }
+
+                if (botaoExcluir) {
+                    excluirServico(
+                        Number(botaoExcluir.dataset.excluir),
+                        botaoExcluir
+                    );
                 }
             });
 
-            // Novo serviço.
             document
                 .getElementById('btn-novo-servico')
                 .addEventListener('click', () => abrirModal());
+
             carregarServicos();
         }
     </script>
