@@ -1,128 +1,79 @@
+
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Criar conta — Estética DG93</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="assets/css/variables.css" />
-    <link rel="stylesheet" href="assets/css/base.css" />
-    <link rel="stylesheet" href="assets/css/components.css" />
-  </head>
+    <link rel="stylesheet" href="assets/css/variables.css">
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+</head>
 
-  <body>
-    <!-- Header -->
+<body>
     <header id="dg93-navbar" class="navbar"></header>
 
-    <main
-      class="container"
-      style="
-        max-width: 460px;
-        padding: var(--space-8) var(--space-5) var(--space-9);
-      "
-    >
-      <h1 style="font-size: var(--fs-h2)">Criar sua conta</h1>
+    <main class="container" style="max-width: 460px; padding: var(--space-8) var(--space-5) var(--space-9);">
+        <h1 style="font-size: var(--fs-h2)">Criar sua conta</h1>
 
-      <p style="margin-top: var(--space-2)">
-        Cadastre-se para agendar serviços e acompanhar seus atendimentos.
-      </p>
-
-      <form
-        id="form-cadastro"
-        class="stack"
-        style="margin-top: var(--space-6)"
-        novalidate
-      >
-        <div class="field" id="campo-nome">
-          <label for="nome">Nome completo</label>
-          <input
-            type="text"
-            id="nome"
-            class="input"
-            placeholder="Seu nome completo"
-            required
-          />
-          <span class="field-error">Informe seu nome completo.</span>
-        </div>
-
-        <div class="field" id="campo-email">
-          <label for="email">E-mail</label>
-          <input
-            type="email"
-            id="email"
-            class="input"
-            placeholder="seuemail@exemplo.com"
-            required
-          />
-          <span class="field-error">Informe um e-mail válido.</span>
-        </div>
-
-        <div class="field" id="campo-cpf">
-          <label for="cpf">CPF</label>
-          <input
-            type="text"
-            id="cpf"
-            class="input"
-            placeholder="000.000.000-00"
-            required
-          />
-          <span class="field-error">Informe um CPF válido.</span>
-        </div>
-
-        <div class="field" id="campo-sexo">
-          <label for="sexo">Sexo</label>
-
-          <select id="sexo" class="select" required>
-            <option value="">Selecione</option>
-            <option value="Feminino">Feminino</option>
-            <option value="Masculino">Masculino</option>
-            <option value="Prefiro não informar">Prefiro não informar</option>
-          </select>
-
-          <span class="field-error">Selecione uma opção.</span>
-        </div>
-
-        <div class="field" id="campo-senha">
-          <label for="senha">Senha</label>
-          <input
-            type="password"
-            id="senha"
-            class="input"
-            placeholder="Mínimo 8 caracteres"
-            required
-            minlength="8"
-          />
-          <span class="field-error"
-            >A senha deve ter pelo menos 8 caracteres.</span
-          >
-        </div>
-
-        <button
-          type="submit"
-          class="btn btn-primary btn-block"
-          id="btn-cadastro"
-        >
-          <span id="btn-cadastro-label">Criar conta</span>
-        </button>
-
-        <p class="text-center" style="font-size: var(--fs-caption)">
-          Já tem uma conta?
-          <a href="login.html" style="color: var(--dg-red); font-weight: 600"
-            >Entrar</a
-          >
+        <p style="margin-top: var(--space-2)">
+            Cadastre-se para agendar serviços e acompanhar seus atendimentos.
         </p>
-      </form>
+
+        <form id="form-cadastro" class="stack" style="margin-top: var(--space-6)" novalidate>
+
+            <div class="field" id="campo-nome">
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" class="input" placeholder="Seu nome completo" maxlength="50" required>
+                <span class="field-error">Informe seu nome e sobrenome.</span>
+            </div>
+
+            <div class="field" id="campo-email">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" class="input" placeholder="seuemail@exemplo.com" required>
+                <span class="field-error">Informe um e-mail válido.</span>
+            </div>
+
+            <div class="field" id="campo-cpf">
+                <label for="cpf">CPF</label>
+                <input type="text" id="cpf" class="input" placeholder="000.000.000-00" maxlength="14" required>
+                <span class="field-error">Informe um CPF válido.</span>
+            </div>
+
+            <div class="field" id="campo-sexo">
+                <label for="sexo">Sexo</label>
+                <select id="sexo" class="select" required>
+                    <option value="">Selecione</option>
+                    <option value="Feminino">Feminino</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Prefiro não informar">Prefiro não informar</option>
+                </select>
+                <span class="field-error">Selecione uma opção.</span>
+            </div>
+
+            <div class="field" id="campo-senha">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" class="input" placeholder="Mínimo 8 caracteres" minlength="8" maxlength="72" required>
+                <span class="field-error">A senha deve ter entre 8 e 72 caracteres.</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-cadastro">
+                <span id="btn-cadastro-label">Criar conta</span>
+            </button>
+
+            <p class="text-center" style="font-size: var(--fs-caption)">
+                Já tem uma conta?
+                <a href="login.html" style="color: var(--dg-red); font-weight: 600">Entrar</a>
+            </p>
+        </form>
     </main>
 
-    <!-- Footer -->
     <footer id="dg93-footer" class="site-footer"></footer>
+
     <script src="assets/js/utils.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/components/toast.js"></script>
@@ -130,112 +81,162 @@
     <script src="assets/js/components/footer.js"></script>
 
     <script>
-      DG93Navbar.render("");
-      DG93Footer.render();
+        DG93Navbar.render("");
+        DG93Footer.render();
 
-      // Validação dos campos
-      const campos = {
-        nome: {
-          el: document.getElementById("campo-nome"),
-          validar: (v) => v.trim().split(" ").filter(Boolean).length >= 2,
-        },
+        const form = document.getElementById("form-cadastro");
+        const btn = document.getElementById("btn-cadastro");
+        const btnLabel = document.getElementById("btn-cadastro-label");
 
-        email: {
-          el: document.getElementById("campo-email"),
-          validar: (v) => /\S+@\S+\.\S+/.test(v),
-        },
+        const campos = {
+            nome: document.getElementById("campo-nome"),
+            email: document.getElementById("campo-email"),
+            cpf: document.getElementById("campo-cpf"),
+            sexo: document.getElementById("campo-sexo"),
+            senha: document.getElementById("campo-senha")
+        };
 
-        cpf: {
-          el: document.getElementById("campo-cpf"),
-          validar: (v) => v.replace(/\D/g, "").length === 11,
-        },
+        function validarCPF(valor) {
+            const cpf = valor.replace(/\D/g, "");
 
-        sexo: {
-          el: document.getElementById("campo-sexo"),
-          validar: (v) => v !== "",
-        },
+            if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) {
+                return false;
+            }
 
-        senha: {
-          el: document.getElementById("campo-senha"),
-          validar: (v) => v.length >= 8,
-        },
-      };
+            for (let t = 9; t < 11; t++) {
+                let soma = 0;
 
-      // Máscara do CPF
-      document.getElementById("cpf").addEventListener("input", (e) => {
-        let v = e.target.value.replace(/\D/g, "").slice(0, 11);
+                for (let i = 0; i < t; i++) {
+                    soma += Number(cpf[i]) * ((t + 1) - i);
+                }
 
-        v = v
-          .replace(/(\d{3})(\d)/, "$1.$2")
-          .replace(/(\d{3})(\d)/, "$1.$2")
-          .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+                let digito = (soma * 10) % 11;
 
-        e.target.value = v;
-      });
+                if (digito === 10) {
+                    digito = 0;
+                }
 
-      const form = document.getElementById("form-cadastro");
-      const btn = document.getElementById("btn-cadastro");
-      const btnLabel = document.getElementById("btn-cadastro-label");
+                if (digito !== Number(cpf[t])) {
+                    return false;
+                }
+            }
 
-      // Envio do cadastro para o backend
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
+            return true;
+        }
 
-        let valido = true;
+        function aplicarMascaraCPF(valor) {
+            let cpf = valor.replace(/\D/g, "").slice(0, 11);
 
-        Object.entries(campos).forEach(([id, { el, validar }]) => {
-          const ok = validar(document.getElementById(id).value);
+            cpf = cpf.replace(/(\d{3})(\d)/, "$1.$2");
+            cpf = cpf.replace(/(\d{3})(\d)/, "$1.$2");
+            cpf = cpf.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 
-          el.classList.toggle("has-error", !ok);
+            return cpf;
+        }
 
-          if (!ok) {
-            valido = false;
-          }
+        document.getElementById("cpf").addEventListener("input", (evento) => {
+            evento.target.value = aplicarMascaraCPF(evento.target.value);
         });
 
-        if (!valido) return;
-
-        btn.disabled = true;
-        btnLabel.innerHTML = '<span class="spinner"></span> Criando conta...';
-
-        try {
-          const resposta = await fetch("../backend/controllers/usuario.php", {
-            method: "POST",
-
-            headers: {
-              "Content-Type": "application/json",
-            },
-
-            body: JSON.stringify({
-              nome: document.getElementById("nome").value.trim(),
-
-              email: document.getElementById("email").value.trim(),
-
-              cpf: document.getElementById("cpf").value,
-
-              sexo: document.getElementById("sexo").value,
-
-              senha: document.getElementById("senha").value,
-            }),
-          });
-
-          const dados = await resposta.json();
-
-          if (!resposta.ok) {
-            s;
-            throw new Error(dados.mensagem || "Erro ao cadastrar.");
-          }
-          DG93Toast.show("Conta criada com sucesso!", "success");
-          setTimeout(() => {
-            window.location.href = "login.html";
-          }, 1000);
-        } catch (erro) {
-          DG93Toast.show(erro.message, "error");
-        } finally {
-          btn.disabled = false;
-          btnLabel.textContent = "Criar conta";
+        function validarCampo(id, valido) {
+            campos[id].classList.toggle("has-error", !valido);
+            return valido;
         }
-      });
+
+        function validarFormulario() {
+            const nome = document.getElementById("nome").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const cpf = document.getElementById("cpf").value;
+            const sexo = document.getElementById("sexo").value;
+            const senha = document.getElementById("senha").value;
+
+            const nomeValido =
+                nome.length <= 50 &&
+                nome.split(/\s+/).filter(Boolean).length >= 2;
+
+            const emailValido =
+                /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+            const cpfValido = validarCPF(cpf);
+
+            const sexoValido =
+                sexo === "" ||
+                ["Feminino", "Masculino", "Prefiro não informar"].includes(sexo);
+
+            const senhaValida =
+                senha.length >= 8 &&
+                senha.length <= 72;
+
+            const resultados = [
+                validarCampo("nome", nomeValido),
+                validarCampo("email", emailValido),
+                validarCampo("cpf", cpfValido),
+                validarCampo("sexo", sexoValido),
+                validarCampo("senha", senhaValida)
+            ];
+
+            return resultados.every(Boolean);
+        }
+
+        form.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+
+            if (!validarFormulario()) {
+                DG93Toast.show("Verifique os campos preenchidos.", "error");
+                return;
+            }
+
+            const dadosUsuario = {
+                nome: document.getElementById("nome").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                cpf: document.getElementById("cpf").value.replace(/\D/g, ""),
+                sexo: document.getElementById("sexo").value,
+                senha: document.getElementById("senha").value
+            };
+
+            btn.disabled = true;
+            btnLabel.innerHTML = '<span class="spinner"></span> Criando conta...';
+
+            try {
+                const resposta = await fetch(
+                    "/senac-pi2-esteticadg93/backend/controllers/usuario.php",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(dadosUsuario)
+                    }
+                );
+
+                let dados;
+
+                try {
+                    dados = await resposta.json();
+                } catch {
+                    throw new Error("O servidor retornou uma resposta inválida.");
+                }
+
+                if (!resposta.ok || !dados.sucesso) {
+                    throw new Error(dados.mensagem || "Não foi possível realizar o cadastro.");
+                }
+
+                DG93Toast.show("Conta criada com sucesso!", "success");
+
+                form.reset();
+
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1000);
+
+            } catch (erro) {
+                DG93Toast.show(erro.message, "error");
+
+            } finally {
+                btn.disabled = false;
+                btnLabel.textContent = "Criar conta";
+            }
+        });
     </script>
-  </body>
+</body>
 </html>
