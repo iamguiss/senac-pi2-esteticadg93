@@ -18,3 +18,8 @@ Thumbs.db
 # Arquivos temporários
 *.tmp
 *.temp
+# Dependencias e artefatos locais
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

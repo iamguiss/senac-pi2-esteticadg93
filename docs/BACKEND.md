@@ -1,246 +1,106 @@
-# Backend — Estética DG93
+# Backend --- Estética DG93
 
 ## Objetivo
 
-Desenvolver o backend do sistema utilizando PHP e MySQL, realizando a comunicação entre o frontend, o servidor e o banco de dados.
-
-O backend é responsável pelo processamento das requisições, manipulação dos dados, autenticação dos usuários, gerenciamento dos serviços e controle dos agendamentos.
+O backend é implementado em PHP e utiliza MySQL para persistência. Ele
+recebe requisições do frontend, processa autenticação e operações de
+serviços e agendamentos e retorna respostas em JSON.
 
 ## Arquitetura
 
-O sistema utiliza a seguinte estrutura de comunicação:
-
-```text
+``` text
 HTML + CSS + JavaScript
-        ↓
+        |
       fetch()
-        ↓
-       JSON
-        ↓
+        |
+   Requisição HTTP
+        |
        PHP
-        ↓
-    Controllers
-        ↓
-      Models
-        ↓
+        |
+   Controllers
+        |
+     Models
+        |
       MySQL
 ```
 
-As respostas do backend são retornadas em JSON para serem interpretadas pelo JavaScript.
+## Organização
 
-### Fluxo de comunicação
+-   `backend/config/`: conexão com o banco de dados.
+-   `backend/controllers/`: endpoints da aplicação.
+-   `backend/models/`: consultas e operações de persistência.
+-   `backend/services/`: contém `auth.php`, serviço auxiliar de
+    autenticação/autorização.
 
-```text
-JavaScript
-    ↓
-  fetch()
-    ↓
-   JSON
-    ↓
-    PHP
-    ↓
-Processamento
-    ↓
-   Model
-    ↓
-   MySQL
-    ↓
-   Model
-    ↓
-Controller
-    ↓
-   JSON
-    ↓
-JavaScript
-    ↓
-   HTML
+## Autenticação
+
+A aplicação utiliza sessões PHP. O login valida a senha com
+`password_verify()`, regenera o identificador da sessão e armazena o
+identificador do usuário e seu perfil. O cadastro utiliza hash de senha.
+
+A autorização precisa ser avaliada endpoint por endpoint. O frontend
+controla navegação e experiência, mas não substitui a verificação de
+permissões no servidor.
+
+## Controllers identificados
+
+Entre os endpoints presentes no pacote:
+
+-   `login.php`, `logout.php`, `verificar-sessao.php`
+-   `usuario.php`, `atualizarPerfil.php`, `meuPerfil.php`
+-   `servico.php`, `cadastrarServico.php`, `editarServico.php`,
+    `excluirServico.php`, `ativarDesativarServico.php`
+-   `cadastrarAgendamento.php`, `meusAgendamentos.php`,
+    `listarAgendamentos.php`, `listarAgendamentosPendentes.php`
+-   `detalhesAgendamento.php`, `detalhesCliente.php`,
+    `listarClientes.php`
+-   `cancelarAgendamento.php`, `remarcarAgendamento.php`,
+    `alterarStatus.php`, `dashboard.php`
+
+## Models identificados
+
+-   `Usuario.php`
+-   `Servico.php`
+-   `Agendamento.php`
+-   `Dashboard.php`
+
+## Comunicação com o frontend
+
+O JavaScript utiliza `fetch()` para enviar requisições HTTP. Os
+endpoints recebem dados JSON quando aplicável e retornam respostas JSON.
+A base de controllers configurada em `frontend/assets/js/auth.js` é:
+
+``` javascript
+const API_BASE = "/senac-pi2-esteticadg93/backend/controllers";
 ```
 
-## Estrutura do Backend
+## Banco de dados
 
-```text
-backend/
-├── config/
-│   └── conexao.php
-├── controllers/
-├── models/
-└── services/
-```
+O banco utilizado é `estetica_dg93`, com as tabelas `usuarios`,
+`servicos` e `agendamento`. Consulte `docs/BANCO_DE_DADOS.md` e
+`database/database.sql`.
 
-- **Config:** responsável pelas configurações e conexão com o banco de dados.
-- **Controllers:** recebem e processam as requisições do frontend.
-- **Models:** responsáveis pelas consultas SQL e manipulação dos dados.
-- **Services:** destinados às regras e operações específicas da aplicação.
+## Pontos de revisão técnica
 
-## Comunicação Frontend → Backend
+Os itens abaixo são recomendações de validação, não afirmações de falhas
+confirmadas:
 
-O JavaScript realiza requisições ao PHP utilizando `fetch()`.
+-   Executar testes funcionais de todos os endpoints no ambiente XAMPP.
+-   Revisar autorização de cada endpoint sensível, especialmente
+    operações administrativas.
+-   Avaliar proteção CSRF para operações autenticadas por cookie de
+    sessão.
+-   Conferir validação de entrada e respostas HTTP em todos os
+    controllers.
+-   Verificar a concorrência na reserva de horários; uma consulta prévia
+    de disponibilidade, isoladamente, pode não impedir duas requisições
+    simultâneas.
+-   Confirmar a integração real de cada tela com a API, distinguindo
+    dados do banco de dados de dados simulados.
 
-Os dados enviados pelo frontend são organizados no formato JSON.
+## Verificação estática desta revisão
 
-O PHP recebe os dados utilizando `json_decode()` e retorna as informações utilizando `json_encode()`.
-
-### Teste de comunicação realizado
-
-Foi realizado um teste de comunicação entre JavaScript e PHP utilizando `fetch()` e JSON.
-
-O JavaScript enviou dados em JSON para o PHP. O PHP recebeu os dados utilizando `json_decode()`, processou a informação e retornou uma resposta utilizando `json_encode()`.
-
-O JavaScript recebeu e interpretou a resposta utilizando `response.json()`.
-
-## Banco de Dados
-
-O backend utiliza o banco de dados:
-
-`estetica_dg93`
-
-A conexão com o banco de dados é realizada através do arquivo:
-
-`backend/config/conexao.php`
-
-A estrutura do banco está documentada em:
-
-`docs/BANCO_DE_DADOS.md`
-
-### Principais tabelas
-
-- `usuarios`
-- `servicos`
-- `agendamento`
-
-## Etapas do Desenvolvimento
-
-### 1. Comunicação entre JavaScript e PHP
-
-- [x] Criar primeiro endpoint PHP.
-- [x] Enviar dados pelo JavaScript.
-- [x] Enviar dados em JSON.
-- [x] Receber JSON no PHP.
-- [x] Processar a requisição.
-- [x] Retornar resposta em JSON.
-- [x] Interpretar resposta no JavaScript.
-- [x] Testar comunicação.
-
-### 2. Usuários
-
-- [x] Cadastro de cliente.
-- [x] Login.
-- [x] Logout.
-- [x] Autenticação.
-- [x] Controle de acesso.
-- [x] Separação entre cliente e administrador.
-- [x] Perfil do usuário.
-- [x] Hash de senha.
-
-### 3. Serviços
-
-- [x] Listar serviços.
-- [x] Consultar valores.
-- [x] Cadastrar serviço.
-- [x] Editar serviço.
-- [x] Alterar valores.
-- [x] Ativar serviço.
-- [x] Desativar serviço.
-
-### 4. Agendamentos
-
-- [x] Criar agendamento.
-- [x] Selecionar serviço.
-- [x] Selecionar data.
-- [x] Selecionar horário.
-- [x] Verificar disponibilidade.
-- [x] Impedir conflitos de horários.
-- [x] Listar agendamentos.
-- [x] Visualizar detalhes.
-- [x] Cancelar agendamento.
-- [x] Solicitar remarcação.
-- [x] Alterar status do atendimento.
-
-### 5. Área Administrativa
-
-- [ ] Dashboard com dados reais e validação.
-- [x] Endpoint para visualizar clientes.
-- [x] Endpoint para consultar informações dos clientes.
-- [x] Endpoint para visualizar agendamentos.
-- [x] Endpoint para gerenciar agendamentos.
-- [x] Gerenciar serviços.
-- [x] Cadastrar serviços.
-- [x] Editar serviços.
-- [x] Ativar/desativar serviços.
-- [x] Gerenciar valores.
-- [x] Alterar status dos atendimentos.
-
-### 6. Segurança e Tratamento de Erros
-
-- [x] Utilizar prepared statements.
-- [ ] Validar dados recebidos em todos os controllers.
-- [x] Utilizar `password_hash()`.
-- [x] Utilizar `password_verify()`.
-- [x] Controlar acesso às áreas do sistema.
-- [x] Implementar sessões.
-- [x] Implementar logout.
-- [ ] Revisar tratamento de erros em todo o sistema.
-- [ ] Padronizar respostas JSON em todos os endpoints.
-- [ ] Revisar códigos HTTP em todos os controllers.
-- [ ] Avaliar e configurar CORS conforme o ambiente de hospedagem.
-- [ ] Verificar proteção contra CSRF nas operações autenticadas por sessão.
-- [ ] Revisar índices e restrições do banco de dados.
-
-## Integração com o Frontend
-
-A integração com o frontend será realizada gradualmente.
-
-Inicialmente, o frontend utiliza dados simulados presentes em:
-
-`frontend/assets/js/data/mock-data.js`
-
-Durante a integração, os dados simulados serão substituídos gradualmente por informações reais provenientes do PHP e MySQL.
-
-A substituição será realizada por módulos, evitando alterações desnecessárias em todo o frontend de uma única vez.
-
-### Fluxo planejado
-
-```text
-Frontend
-    ↓
-JavaScript
-    ↓
-fetch()
-    ↓
-PHP
-    ↓
-MySQL
-    ↓
-Resposta JSON
-    ↓
-Atualização da interface
-```
-
-## Status do Projeto
-
-**Etapa 05 — Backend: Em desenvolvimento.**
-
-### Situação atual
-
-- Conexão PHP → MySQL: configurada e testada.
-- Banco de dados: criado.
-- Estrutura inicial do backend: criada.
-- Arquitetura MVC: implementada.
-- Frontend: desenvolvido.
-- JavaScript: desenvolvido.
-- Dados simulados: funcionando.
-- Comunicação JavaScript → PHP: implementada e testada.
-- Autenticação e gerenciamento de usuários: implementados.
-- Gerenciamento de serviços: implementado.
-- Gerenciamento de agendamentos: implementado.
-- Integração completa entre frontend e backend: em andamento.
-- Testes gerais de integração e segurança: pendentes.
-
-### Próximas etapas
-
-1. Finalizar a revisão dos models e controllers.
-2. Conferir a compatibilidade entre PHP e estrutura do banco de dados.
-3. Integrar os módulos do frontend com os endpoints reais.
-4. Substituir gradualmente os dados simulados.
-5. Realizar testes de funcionamento e segurança.
-6. Corrigir possíveis inconsistências encontradas durante a integração.
+Os 27 arquivos PHP do pacote passaram pela verificação de sintaxe
+`php -l`. Isso não comprova conexão com o banco, funcionamento das
+sessões, autorização, integração no navegador ou ausência de
+vulnerabilidades.
