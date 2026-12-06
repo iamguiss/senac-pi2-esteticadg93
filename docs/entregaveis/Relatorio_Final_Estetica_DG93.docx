@@ -1,0 +1,97 @@
+# RELATÓRIO FINAL — PROJETO INTEGRADOR II
+## Sistema Web Estética DG93
+
+**Instituição:** Centro Universitário Senac  
+**Projeto:** Estética DG93  
+**Aluno:** Guilherme Silva Santos
+**Curso:** Sistema para Internet
+**Professor(a):** Eduardo 
+**Ano:** 2026
+
+---
+
+## 1. Introdução
+
+O projeto Estética DG93 consiste no desenvolvimento de um sistema web voltado à apresentação e ao gerenciamento de serviços automotivos.
+
+A proposta busca oferecer uma plataforma digital para apresentar os serviços disponíveis aos clientes e disponibilizar funcionalidades administrativas para o gerenciamento das informações do sistema.
+
+O desenvolvimento envolveu a construção da interface, implementação das funcionalidades, integração com banco de dados e elaboração da documentação técnica.
+
+## 2. Objetivo do projeto
+
+O objetivo principal é desenvolver uma aplicação web que facilite a apresentação dos serviços da Estética DG93 e organize as operações realizadas por meio do sistema.
+
+Entre os objetivos específicos estão:
+
+- Desenvolver uma interface de navegação acessível e organizada.
+- Apresentar os serviços automotivos disponíveis.
+- Disponibilizar áreas destinadas aos clientes e administradores.
+- Implementar a comunicação com um banco de dados.
+- Organizar e documentar a estrutura do projeto.
+
+## 3. Tecnologias utilizadas
+
+Durante o desenvolvimento foram utilizadas as seguintes tecnologias:
+
+- **HTML:** estruturação das páginas.
+- **CSS:** estilização e organização visual.
+- **JavaScript:** implementação de interações e comportamentos da interface.
+- **PHP:** desenvolvimento da lógica do lado do servidor.
+- **MySQL:** armazenamento e gerenciamento dos dados.
+- **Git e GitHub:** versionamento e disponibilização do código-fonte.
+
+## 4. Desenvolvimento do sistema
+
+O desenvolvimento foi organizado em diferentes áreas:
+
+### 4.1 Área pública
+
+Área destinada à apresentação do projeto, navegação pelo site e visualização dos serviços oferecidos.
+
+### 4.2 Área administrativa
+
+Área destinada às operações administrativas disponibilizadas pelo sistema.
+
+### 4.3 Área do cliente
+
+Área destinada às funcionalidades disponibilizadas aos clientes.
+
+### 4.4 Banco de dados
+
+Foi utilizada uma estrutura de banco de dados MySQL para armazenar e organizar as informações utilizadas pela aplicação, permitindo a comunicação entre o backend e o frontend.
+
+## 5. Utilização de inteligência artificial
+
+Durante o desenvolvimento, ferramentas de inteligência artificial foram utilizadas como apoio pontual em determinadas etapas do projeto.
+
+O uso ocorreu principalmente para auxiliar na identificação e correção de erros, esclarecer dúvidas técnicas e apoiar ajustes específicos em JavaScript e CSS, especialmente relacionados ao comportamento e à apresentação das páginas.
+
+A inteligência artificial foi utilizada como ferramenta de apoio, não substituindo o desenvolvimento, a análise e as decisões realizadas durante a construção do sistema.
+
+## 6. Testes e validação
+
+Foram realizadas verificações das funcionalidades e das diferentes áreas do sistema, incluindo a navegação, as interfaces administrativa e do cliente e a integração com o banco de dados.
+
+Também foram produzidos vídeos demonstrativos para apresentar o funcionamento da aplicação e facilitar a avaliação do projeto.
+
+## 7. Resultados alcançados
+
+Como resultado, foi desenvolvido o sistema web Estética DG93, acompanhado de seu código-fonte, estrutura de banco de dados, documentação técnica e materiais demonstrativos.
+
+O projeto também foi organizado em um repositório GitHub, permitindo consultar os arquivos e acompanhar a estrutura da aplicação.
+
+**Repositório:** https://github.com/iamguiss/senac-pi2-esteticadg93
+
+## 8. Considerações finais
+
+O desenvolvimento do projeto Estética DG93 proporcionou a aplicação prática dos conhecimentos relacionados ao desenvolvimento web, integração com banco de dados, organização de código e documentação de software.
+
+Ao longo do processo, foram trabalhadas diferentes etapas de construção de uma aplicação, desde a estruturação das interfaces até a implementação das funcionalidades e realização de verificações.
+
+O resultado final reúne uma aplicação web, sua documentação técnica e materiais de demonstração, consolidando as atividades desenvolvidas no Projeto Integrador II.
+
+---
+
+**Estética DG93 — Projeto Integrador II**  
+Centro Universitário Senac — 2026
